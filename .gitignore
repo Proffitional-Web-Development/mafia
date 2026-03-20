@@ -1,1 +1,2 @@
 .worktrees/
+packages/*/node_modules/
