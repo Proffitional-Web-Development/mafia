@@ -1,17 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
+import type { GamePhase } from "@mafia/engine";
+export type { GamePhase };
 import { colors, fontSize, spacing } from "../../theme";
 import { PhaseTimer } from "./PhaseTimer";
-
-export type GamePhase =
-  | "lobby"
-  | "cardDistribution"
-  | "discussion"
-  | "publicVoting"
-  | "abilityPhase"
-  | "mafiaVoting"
-  | "resolution"
-  | "endCheck"
-  | "finished";
 
 const PHASE_LABELS: Record<GamePhase, string> = {
   lobby: "Lobby",

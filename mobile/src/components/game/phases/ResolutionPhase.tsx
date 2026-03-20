@@ -28,7 +28,7 @@ interface Props {
   myPlayerId?: string;
   onBoyRevenge?: (targetId: string) => void;
   onSkipRevenge?: () => void;
-  boyRevengDeadline?: number | null;
+  boyRevengeDeadline?: number | null;
 }
 
 export function ResolutionPhase({
@@ -39,7 +39,7 @@ export function ResolutionPhase({
   myPlayerId,
   onBoyRevenge,
   onSkipRevenge,
-  boyRevengDeadline,
+  boyRevengeDeadline,
 }: Props) {
   const isMe = myPlayerId != null && boyPlayer?.id === myPlayerId;
 
@@ -77,7 +77,7 @@ export function ResolutionPhase({
             players={alivePlayers.filter((p) => p.id !== myPlayerId)}
             onRevenge={onBoyRevenge}
             onSkipRevenge={onSkipRevenge}
-            deadline={boyRevengDeadline}
+            deadline={boyRevengeDeadline}
           />
         </View>
       )}

@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import type { GamePhase } from "./PhaseHeader";
+import type { GamePhase } from "@mafia/engine";
 import type { PlayerRole } from "./RoleCard";
 import type { PlayerData } from "./PlayerCircle";
 import type { VoteCandidate } from "./VoteGrid";
@@ -76,7 +76,7 @@ export interface PhaseRouterProps {
   boyPlayer?: EliminatedPlayer | null;
   onBoyRevenge?: (targetId: string) => void;
   onSkipRevenge?: () => void;
-  boyRevengDeadline?: number | null;
+  boyRevengeDeadline?: number | null;
 
   // finished
   playerResults?: PlayerResult[];
@@ -117,7 +117,7 @@ export function PhaseRouter(props: PhaseRouterProps) {
     boyPlayer,
     onBoyRevenge,
     onSkipRevenge,
-    boyRevengDeadline,
+    boyRevengeDeadline,
     playerResults,
     winnerFaction,
     onPlayAgain,
@@ -192,7 +192,7 @@ export function PhaseRouter(props: PhaseRouterProps) {
           myPlayerId={myPlayerId}
           onBoyRevenge={onBoyRevenge}
           onSkipRevenge={onSkipRevenge}
-          boyRevengDeadline={boyRevengDeadline}
+          boyRevengeDeadline={boyRevengeDeadline}
         />
       );
 

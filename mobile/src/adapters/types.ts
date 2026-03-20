@@ -1,6 +1,28 @@
 // GameAdapter interface — shared abstraction for Online (Convex), LAN, and Local modes.
 // All game screens depend on this interface, not on Convex directly.
 
+import type {
+  GamePhase,
+  GameState,
+  RoomSettings,
+  PlayerRole,
+  PlayerState,
+  Vote,
+  AbilityAction,
+  Faction,
+} from "@mafia/engine";
+
+export type {
+  GamePhase,
+  GameState,
+  RoomSettings,
+  PlayerRole,
+  PlayerState,
+  Vote,
+  AbilityAction,
+  Faction,
+};
+
 export type ModeConfig =
   | { mode: "online"; convexUrl: string; authToken: string }
   | { mode: "lan"; host?: boolean; hostAddress?: string; displayName: string }
@@ -14,33 +36,6 @@ export class GameError extends Error {
     super(message);
     this.name = "GameError";
   }
-}
-
-// Minimal local types — replace with @mafia/engine imports once package is set up.
-export interface RoomSettings {
-  maxPlayers: number;
-  mafiaCount?: number;
-  discussionDuration: number;
-  publicVotingDuration?: number | null;
-  abilityPhaseDuration?: number | null;
-  mafiaVotingDuration?: number | null;
-  ownerMode: "player" | "coordinator";
-  enabledRoles: { sheikh: boolean; girl: boolean; boy: boolean };
-}
-
-export type GamePhase =
-  | "cardDistribution"
-  | "discussion"
-  | "publicVoting"
-  | "mafiaVoting"
-  | "abilityPhase"
-  | "resolution"
-  | "finished";
-
-export interface GameState {
-  phase: GamePhase;
-  round: number;
-  phaseDeadlineAt?: number;
 }
 
 export interface GameAdapter {

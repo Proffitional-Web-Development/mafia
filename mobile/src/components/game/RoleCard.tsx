@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
 import { Animated, StyleSheet, Text, TouchableWithoutFeedback, View } from "react-native";
+import type { PlayerRole } from "@mafia/engine";
 import { colors, fontSize, spacing } from "../../theme";
 
-export type PlayerRole = "mafia" | "citizen" | "sheikh" | "girl" | "boy";
+export type { PlayerRole };
 
 const ROLE_LABELS: Record<PlayerRole, string> = {
   mafia: "Mafia",

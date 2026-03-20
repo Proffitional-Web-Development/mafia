@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
+import type { RoomSettings } from "@mafia/engine";
 import { colors, spacing, fontSize } from "../theme";
 import { commonStyles } from "../lib/styles";
 import { PlayerList, type PlayerInfo } from "../components/PlayerList";
@@ -25,14 +26,6 @@ const PLACEHOLDER_PLAYERS: PlayerInfo[] = [
   { userId: "u2", username: "Alice", isOwner: false, isAlive: true, joinedAt: Date.now() - 4000 },
   { userId: "u3", username: "Bob", isOwner: false, isAlive: true, joinedAt: Date.now() - 3000 },
 ];
-
-interface RoomSettings {
-  discussionDuration: number;
-  maxPlayers: number;
-  enableSheikh: boolean;
-  enableGirl: boolean;
-  enableBoy: boolean;
-}
 
 export function RoomLobbyScreen({ navigation, route }: Props) {
   const { roomId, mode } = route.params;
@@ -50,6 +43,8 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
     enableSheikh: true,
     enableGirl: true,
     enableBoy: true,
+    memeLevel: "normal",
+    isPublic: false,
   });
 
   function handleCopyCode() {
