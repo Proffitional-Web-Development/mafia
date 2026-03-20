@@ -7,3 +7,4 @@ export * from "./phase-machine.js";
 export * from "./abilities.js";
 export * from "./constants.js";
 export * from "./room-validation.js";
+export * from "./protocol.js";

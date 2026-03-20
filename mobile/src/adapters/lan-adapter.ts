@@ -1,0 +1,418 @@
+/**
+ * LanAdapter — client-side GameAdapter implementation for LAN mode.
+ *
+ * When `config.host === true`, the device is the host. The adapter creates a
+ * LanHost instance and communicates with it in-process (zero network overhead
+ * for the host's own actions).
+ *
+ * When `config.host !== true`, the adapter connects via WebSocket to the host
+ * device (hostAddress must be provided as "ws://192.168.x.x:PORT").
+ */
+
+import type { GameAdapter, ModeConfig } from "./types";
+import { GameError } from "./types";
+import type {
+  GameState,
+  PlayerState,
+  RoomSettings,
+  Vote,
+} from "./types";
+import {
+  encodeMessage,
+  decodeHostMessage,
+  type ClientMessage,
+  type HostMessage,
+} from "@mafia/engine";
+import { LanHost } from "./lan/LanHost";
+
+const DEFAULT_PORT = 7890;
+const RECONNECT_DELAYS = [1000, 2000, 4000, 8000, 10000];
+const HOST_TIMEOUT_MS = 60_000;
+
+type Unsubscribe = () => void;
+
+export class LanAdapter implements GameAdapter {
+  readonly capabilities = {
+    voice: false,
+    push: false,
+    chat: true,
+    reactions: true,
+  };
+
+  // ─── State ─────────────────────────────────────────────────────────────────
+
+  private host: LanHost | null = null;
+  private socket: WebSocket | null = null;
+  private config: Extract<ModeConfig, { mode: "lan" }> | null = null;
+  private myPlayerId: string | null = null;
+  private roomCode: string | null = null;
+  private isConnected = false;
+  private reconnectAttempt = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private hostTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Cached state for subscriptions
+  private _gameState: GameState | null = null;
+  private _players: PlayerState[] = [];
+  private _votes: Vote[] = [];
+  private _room: { roomCode: string; settings: RoomSettings; players: Array<{ id: string; name: string }> } | null = null;
+  private _chat: any[] = [];
+
+  // Subscription callbacks
+  private _gameStateSubs: Array<(s: GameState) => void> = [];
+  private _playersSubs: Array<(p: any[]) => void> = [];
+  private _votesSubs: Array<(v: any[]) => void> = [];
+  private _roomSubs: Array<(r: any) => void> = [];
+  private _chatSubs: Array<(c: any[]) => void> = [];
+  private _connectionLostHandlers: Array<() => void> = [];
+
+  // ─── GameAdapter: Connection ────────────────────────────────────────────────
+
+  async connect(config: ModeConfig): Promise<void> {
+    if (config.mode !== "lan") throw new GameError("WRONG_MODE", "LanAdapter only supports lan mode");
+    this.config = config;
+    this.myPlayerId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+    if (config.host) {
+      await this._connectAsHost(config);
+    } else {
+      await this._connectAsClient(config);
+    }
+  }
+
+  async disconnect(): Promise<void> {
+    this._clearTimers();
+    if (this.socket) {
+      this.socket.close();
+      this.socket = null;
+    }
+    if (this.host) {
+      this.host.stop();
+      this.host = null;
+    }
+    this.isConnected = false;
+  }
+
+  onConnectionLost(handler: () => void): void {
+    this._connectionLostHandlers.push(handler);
+  }
+
+  async reconnect(): Promise<void> {
+    if (!this.config) throw new GameError("NOT_CONNECTED", "Not connected");
+    await this.disconnect();
+    await this.connect(this.config);
+  }
+
+  // ─── GameAdapter: Room ──────────────────────────────────────────────────────
+
+  async createRoom(settings: Partial<RoomSettings>): Promise<string> {
+    if (!this.config?.host) throw new GameError("NOT_HOST", "Only the host can create a room");
+    await this._send({ type: "updateSettings", settings });
+    return this.roomCode ?? "";
+  }
+
+  async joinRoom(code: string, _password?: string): Promise<void> {
+    // In LAN mode the room is joined on connect. code matching is handled by discovery/QR.
+    if (this.roomCode && this.roomCode !== code) {
+      throw new GameError("WRONG_ROOM", "Connected to a different room");
+    }
+  }
+
+  async leaveRoom(): Promise<void> {
+    await this._send({ type: "leave" });
+    await this.disconnect();
+  }
+
+  async updateSettings(settings: Partial<RoomSettings>): Promise<void> {
+    await this._send({ type: "updateSettings", settings });
+  }
+
+  async kickPlayer(playerId: string): Promise<void> {
+    await this._send({ type: "kickPlayer", playerId });
+  }
+
+  // ─── GameAdapter: Game flow ─────────────────────────────────────────────────
+
+  async startGame(): Promise<void> {
+    await this._send({ type: "startGame" });
+  }
+
+  async skipPhase(): Promise<void> {
+    await this._send({ type: "skipPhase" });
+  }
+
+  // ─── GameAdapter: Public voting ─────────────────────────────────────────────
+
+  async castPublicVote(targetPlayerId: string): Promise<void> {
+    await this._send({ type: "castPublicVote", targetId: targetPlayerId });
+  }
+
+  async skipPublicVote(): Promise<void> {
+    await this._send({ type: "skipPublicVote" });
+  }
+
+  async confirmPublicVoting(): Promise<void> {
+    await this._send({ type: "confirmPublicVoting" });
+  }
+
+  // ─── GameAdapter: Mafia voting ──────────────────────────────────────────────
+
+  async castMafiaVote(targetPlayerId: string): Promise<void> {
+    await this._send({ type: "castMafiaVote", targetId: targetPlayerId });
+  }
+
+  async confirmMafiaVoting(): Promise<void> {
+    await this._send({ type: "confirmMafiaVoting" });
+  }
+
+  // ─── GameAdapter: Abilities ─────────────────────────────────────────────────
+
+  async useSheikhAbility(targetPlayerId: string): Promise<void> {
+    await this._send({ type: "useSheikhAbility", targetId: targetPlayerId });
+  }
+
+  async useGirlAbility(targetPlayerId: string): Promise<void> {
+    await this._send({ type: "useGirlAbility", targetId: targetPlayerId });
+  }
+
+  async confirmAbilityAction(): Promise<void> {
+    await this._send({ type: "confirmAbilityAction" });
+  }
+
+  // ─── GameAdapter: Boy revenge ───────────────────────────────────────────────
+
+  async useBoyRevenge(targetPlayerId: string): Promise<void> {
+    await this._send({ type: "boyRevenge", targetId: targetPlayerId });
+  }
+
+  // ─── GameAdapter: Chat ──────────────────────────────────────────────────────
+
+  async sendChat(channel: "public" | "mafia", text: string, anonymous?: boolean): Promise<void> {
+    await this._send({ type: "sendChat", channel, text, anonymous });
+  }
+
+  async sendReaction(emoji: string): Promise<void> {
+    await this._send({ type: "sendReaction", emoji });
+  }
+
+  // ─── GameAdapter: Subscriptions ─────────────────────────────────────────────
+
+  subscribeGameState(cb: (state: GameState) => void): Unsubscribe {
+    this._gameStateSubs.push(cb);
+    if (this._gameState) cb(this._gameState);
+    return () => { this._gameStateSubs = this._gameStateSubs.filter((s) => s !== cb); };
+  }
+
+  subscribeChat(cb: (messages: any[]) => void): Unsubscribe {
+    this._chatSubs.push(cb);
+    if (this._chat.length) cb(this._chat);
+    return () => { this._chatSubs = this._chatSubs.filter((s) => s !== cb); };
+  }
+
+  subscribePlayers(cb: (players: any[]) => void): Unsubscribe {
+    this._playersSubs.push(cb);
+    if (this._players.length) cb(this._players);
+    return () => { this._playersSubs = this._playersSubs.filter((s) => s !== cb); };
+  }
+
+  subscribeVotes(cb: (votes: any[]) => void): Unsubscribe {
+    this._votesSubs.push(cb);
+    if (this._votes.length) cb(this._votes);
+    return () => { this._votesSubs = this._votesSubs.filter((s) => s !== cb); };
+  }
+
+  subscribeRoom(cb: (room: any) => void): Unsubscribe {
+    this._roomSubs.push(cb);
+    if (this._room) cb(this._room);
+    return () => { this._roomSubs = this._roomSubs.filter((s) => s !== cb); };
+  }
+
+  // ─── Private: host setup ────────────────────────────────────────────────────
+
+  private async _connectAsHost(config: Extract<ModeConfig, { mode: "lan" }>): Promise<void> {
+    this.host = new LanHost(this.myPlayerId!, config.displayName);
+
+    // Wire in-process message delivery back to this adapter
+    this.host._onHostMessage = (msg) => this._handleHostMessage(msg);
+
+    this.roomCode = this.host.getRoomCode();
+    this.isConnected = true;
+
+    // Publish initial room info
+    this._room = {
+      roomCode: this.roomCode,
+      settings: this.host.getSettings(),
+      players: this.host.getPlayerList(),
+    };
+    this._notify(this._roomSubs, this._room);
+
+    // Start the TCP server (networking layer — currently a stub)
+    this.host.start(DEFAULT_PORT);
+  }
+
+  // ─── Private: client setup ──────────────────────────────────────────────────
+
+  private _connectAsClient(config: Extract<ModeConfig, { mode: "lan" }>): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const address = config.hostAddress ?? `ws://localhost:${DEFAULT_PORT}`;
+      const ws = new WebSocket(address);
+      this.socket = ws;
+
+      const onOpen = () => {
+        this.isConnected = true;
+        this.reconnectAttempt = 0;
+        this._resetHostTimeout();
+        ws.send(encodeMessage({ type: "join", displayName: config.displayName }));
+        resolve();
+      };
+
+      const onMessage = (event: MessageEvent) => {
+        this._resetHostTimeout();
+        try {
+          const msg = decodeHostMessage(
+            typeof event.data === "string" ? event.data : event.data.toString(),
+          );
+          this._handleHostMessage(msg);
+        } catch {
+          // ignore malformed
+        }
+      };
+
+      const onClose = () => {
+        this.isConnected = false;
+        this._scheduleReconnect();
+        this._connectionLostHandlers.forEach((h) => h());
+      };
+
+      const onError = (err: Event) => {
+        if (!this.isConnected) {
+          reject(new GameError("WS_ERROR", "Could not connect to host"));
+        }
+      };
+
+      ws.addEventListener("open", onOpen);
+      ws.addEventListener("message", onMessage);
+      ws.addEventListener("close", onClose);
+      ws.addEventListener("error", onError);
+    });
+  }
+
+  // ─── Private: message routing ────────────────────────────────────────────────
+
+  private _handleHostMessage(msg: HostMessage): void {
+    switch (msg.type) {
+      case "roomInfo":
+        this.roomCode = msg.roomCode;
+        this._room = { roomCode: msg.roomCode, settings: msg.settings, players: msg.players };
+        this._notify(this._roomSubs, this._room);
+        break;
+
+      case "gameState":
+        this._gameState = msg.state;
+        this._players = msg.players;
+        this._notify(this._gameStateSubs, this._gameState);
+        this._notify(this._playersSubs, this._players);
+        break;
+
+      case "yourRole":
+        // Store privately; expose via a separate subscription if needed
+        break;
+
+      case "playerJoined":
+        if (this._room) {
+          const alreadyIn = this._room.players.some((p) => p.id === msg.playerId);
+          if (!alreadyIn) {
+            this._room = {
+              ...this._room,
+              players: [...this._room.players, { id: msg.playerId, name: msg.displayName }],
+            };
+            this._notify(this._roomSubs, this._room);
+          }
+        }
+        break;
+
+      case "playerLeft":
+        if (this._room) {
+          this._room = {
+            ...this._room,
+            players: this._room.players.filter((p) => p.id !== msg.playerId),
+          };
+          this._notify(this._roomSubs, this._room);
+        }
+        break;
+
+      case "voteUpdate":
+        this._votes = msg.votes;
+        this._notify(this._votesSubs, this._votes);
+        break;
+
+      case "abilityResult":
+        // Could add a dedicated subscription if screens need it
+        break;
+
+      case "chatMessage":
+        this._chat = [...this._chat, msg];
+        this._notify(this._chatSubs, this._chat);
+        break;
+
+      case "error":
+        console.warn("[LanAdapter] Host error:", msg.message);
+        break;
+
+      case "kicked":
+        this.disconnect();
+        this._connectionLostHandlers.forEach((h) => h());
+        break;
+    }
+  }
+
+  // ─── Private: send ──────────────────────────────────────────────────────────
+
+  private async _send(msg: ClientMessage): Promise<void> {
+    // Host mode — dispatch directly into the in-process LanHost
+    if (this.host && this.myPlayerId) {
+      this.host._onRawMessage(this.myPlayerId, encodeMessage(msg));
+      return;
+    }
+    // Client mode — send over WebSocket
+    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(encodeMessage(msg));
+      return;
+    }
+    throw new GameError("NOT_CONNECTED", "Not connected to host");
+  }
+
+  // ─── Private: reconnection ──────────────────────────────────────────────────
+
+  private _scheduleReconnect(): void {
+    if (!this.config || this.config.host) return;
+    const delay = RECONNECT_DELAYS[Math.min(this.reconnectAttempt, RECONNECT_DELAYS.length - 1)]!;
+    this.reconnectAttempt++;
+    this.reconnectTimer = setTimeout(() => {
+      this._connectAsClient(this.config!).catch(() => this._scheduleReconnect());
+    }, delay);
+  }
+
+  private _resetHostTimeout(): void {
+    if (this.hostTimeoutTimer) clearTimeout(this.hostTimeoutTimer);
+    this.hostTimeoutTimer = setTimeout(() => {
+      this.isConnected = false;
+      this._connectionLostHandlers.forEach((h) => h());
+    }, HOST_TIMEOUT_MS);
+  }
+
+  private _clearTimers(): void {
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    if (this.hostTimeoutTimer) clearTimeout(this.hostTimeoutTimer);
+    this.reconnectTimer = null;
+    this.hostTimeoutTimer = null;
+  }
+
+  // ─── Private: notify ────────────────────────────────────────────────────────
+
+  private _notify<T>(subs: Array<(v: T) => void>, value: T): void {
+    for (const cb of subs) {
+      try { cb(value); } catch { /* ignore listener errors */ }
+    }
+  }
+}
