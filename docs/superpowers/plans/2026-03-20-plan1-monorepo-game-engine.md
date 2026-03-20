@@ -557,10 +557,6 @@ Expected: FAIL
 ```typescript
 import type { Faction, PlayerState } from "./types.js";
 
-export function toFaction(role: PlayerState["role"]): Faction {
-  return role === "mafia" ? "mafia" : "citizens";
-}
-
 export interface AliveCounts {
   alivePlayers: number;
   aliveMafia: number;

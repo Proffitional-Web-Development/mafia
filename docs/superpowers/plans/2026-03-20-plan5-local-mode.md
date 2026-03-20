@@ -88,13 +88,20 @@ export class LocalAdapter implements GameAdapter {
     this.advancePhase();
   }
 
+  // currentVoterId is set during pass-the-phone flow (tracks which player is voting)
+  private currentVoterId: string = "";
+
+  setCurrentVoter(playerId: string): void {
+    this.currentVoterId = playerId;
+  }
+
   async castPublicVote(targetId: string): Promise<void> {
-    this.votes.push({ voterId: "local-owner", targetId, phase: "publicVoting" });
+    this.votes.push({ voterId: this.currentVoterId, targetId, phase: "publicVoting" });
     this.notifyVotes();
   }
 
   async skipPublicVote(): Promise<void> {
-    this.votes.push({ voterId: "local-owner", phase: "publicVoting" });
+    this.votes.push({ voterId: this.currentVoterId, phase: "publicVoting" });
     this.notifyVotes();
   }
 

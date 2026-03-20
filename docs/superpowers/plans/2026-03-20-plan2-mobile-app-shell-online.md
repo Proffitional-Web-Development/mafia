@@ -419,6 +419,72 @@ git commit -m "feat(mobile): integrate Convex React Native client"
 
 ---
 
+### Task 4.5: GameAdapter Interface & Online Adapter
+
+**Files:**
+- Create: `mobile/src/adapters/types.ts`
+- Create: `mobile/src/adapters/online-adapter.ts`
+- Create: `mobile/src/providers/AdapterProvider.tsx`
+
+This is the **central abstraction** from the spec. All screens consume `GameAdapter`, not Convex directly. Plans 4 (LAN) and 5 (Local) implement this same interface.
+
+- [ ] **Step 1: Define GameAdapter interface**
+
+`mobile/src/adapters/types.ts` — copy the `GameAdapter` interface and `ModeConfig` type from the spec (`docs/superpowers/specs/2026-03-20-mafia-mobile-app-design.md`, GameAdapter Interface section). Include all methods: room management, voting (public + mafia), abilities, chat, subscriptions, capabilities, error types.
+
+- [ ] **Step 2: Implement OnlineAdapter**
+
+`mobile/src/adapters/online-adapter.ts`:
+- Wraps Convex `useMutation` and `useQuery` calls
+- `connect()` — authenticates with Convex
+- `subscribeGameState()` — bridges Convex reactive queries to callback pattern
+- All game actions delegate to Convex mutations
+- `capabilities = { voice: true, push: true, chat: true, reactions: true }`
+
+Key pattern for bridging Convex reactivity:
+```typescript
+subscribeGameState(cb: (state: GameState) => void): () => void {
+  // Uses convex client.onUpdate() to bridge reactive queries to callbacks
+  const unsubscribe = this.convexClient.onUpdate(
+    api.games.getGameState,
+    { gameId: this.gameId },
+    (result) => cb(mapToGameState(result))
+  );
+  return unsubscribe;
+}
+```
+
+- [ ] **Step 3: Create AdapterProvider**
+
+`mobile/src/providers/AdapterProvider.tsx`:
+```typescript
+import { createContext, useContext, type ReactNode } from "react";
+import type { GameAdapter } from "../adapters/types";
+
+const AdapterContext = createContext<GameAdapter | null>(null);
+
+export function AdapterProvider({ adapter, children }: { adapter: GameAdapter; children: ReactNode }) {
+  return <AdapterContext.Provider value={adapter}>{children}</AdapterContext.Provider>;
+}
+
+export function useAdapter(): GameAdapter {
+  const ctx = useContext(AdapterContext);
+  if (!ctx) throw new Error("useAdapter must be used within AdapterProvider");
+  return ctx;
+}
+```
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add mobile/src/adapters/ mobile/src/providers/AdapterProvider.tsx
+git commit -m "feat(mobile): GameAdapter interface, OnlineAdapter, AdapterProvider"
+```
+
+**All subsequent tasks (5–20) should use `useAdapter()` instead of direct Convex calls.** This ensures LAN and Local modes work with zero screen changes.
+
+---
+
 ### Task 5: Authentication Screen
 
 **Files:**

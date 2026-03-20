@@ -6,7 +6,9 @@
 
 **Architecture:** Host device runs a WebSocket server + shared game engine in-process. Client devices discover the host via Zeroconf/mDNS and connect via WebSocket. All game logic runs on the host using `@mafia/engine`. Communication uses a JSON message protocol over WebSocket.
 
-**Tech Stack:** react-native-zeroconf, ws (WebSocket), @mafia/engine, expo-dev-client
+**Tech Stack:** react-native-zeroconf, react-native-tcp-socket (for WebSocket server), @mafia/engine, expo-dev-client
+
+**Important:** The `ws` Node.js package does NOT work in React Native. Use `react-native-tcp-socket` to create a TCP server, then implement a minimal WebSocket protocol on top, OR use a React Native-compatible WebSocket server library. The built-in `WebSocket` client API is available in RN but there is no built-in server. An alternative approach is to use `react-native-tcp-socket`'s TCP server with a simple JSON-over-TCP protocol (newline-delimited JSON) instead of WebSocket framing.
 
 **Depends on:** Plan 1 (game engine), Plan 2 (mobile app shell, GameAdapter interface)
 
@@ -90,7 +92,9 @@ git commit -m "feat(engine): define LAN WebSocket protocol messages"
 
 `mobile/src/adapters/lan/LanHost.ts`:
 ```typescript
-import { WebSocketServer, WebSocket } from "ws";
+// NOTE: Uses react-native-tcp-socket for TCP server, NOT ws (Node.js only).
+// Protocol: newline-delimited JSON over TCP instead of WebSocket framing.
+import TcpSocket from "react-native-tcp-socket";
 import {
   buildRoleList, shuffleArray, getNextPhase, getDeadlineMs,
   getWinnerFaction, getAliveCounts, shouldSkipAbilityPhase,

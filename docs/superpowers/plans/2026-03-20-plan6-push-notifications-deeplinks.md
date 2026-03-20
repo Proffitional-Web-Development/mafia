@@ -112,7 +112,7 @@ git commit -m "feat(mobile): push notification setup with expo-notifications"
 
 - [ ] **Step 1: Add pushToken to users schema**
 
-Add `pushToken: v.optional(v.string())` to users table.
+Add `pushTokens: v.optional(v.array(v.string()))` to users table (supports multiple devices).
 
 - [ ] **Step 2: Create push notification action**
 
@@ -163,7 +163,11 @@ export const savePushToken = mutation({
   args: { token: v.string() },
   handler: async (ctx, { token }) => {
     const userId = await requireAuthUserId(ctx);
-    await ctx.db.patch(userId, { pushToken: token });
+    const user = await ctx.db.get(userId);
+    const tokens = user?.pushTokens ?? [];
+    if (!tokens.includes(token)) {
+      await ctx.db.patch(userId, { pushTokens: [...tokens, token] });
+    }
   },
 });
 ```

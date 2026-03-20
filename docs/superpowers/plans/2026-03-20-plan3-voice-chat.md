@@ -193,6 +193,7 @@ Add to `games` table: `mutedPlayers: v.optional(v.array(v.id("players")))` (owne
 
 ```typescript
 // Toggle voice for entire room
+// NOTE: These are mutations for DB state + schedule internal actions for LiveKit API calls
 export const toggleRoomVoice = mutation({
   args: { roomId: v.id("rooms"), enabled: v.boolean() },
   handler: async (ctx, { roomId, enabled }) => {
@@ -203,12 +204,13 @@ export const toggleRoomVoice = mutation({
 });
 
 // Mute/unmute specific player
+// Pattern: mutation updates DB → schedules internalAction for LiveKit HTTP call
 export const mutePlayer = mutation({
   args: { gameId: v.id("games"), playerId: v.id("players"), muted: v.boolean() },
   handler: async (ctx, { gameId, playerId, muted }) => {
     // verify caller is room owner
-    // update mutedPlayers array
-    // call LiveKit to update participant permissions
+    // update mutedPlayers array in DB
+    // schedule internal action: ctx.scheduler.runAfter(0, internal.voice.syncLivekitPermissions, { gameId })
   },
 });
 
@@ -217,8 +219,8 @@ export const muteAll = mutation({
   args: { gameId: v.id("games") },
   handler: async (ctx, { gameId }) => {
     // verify caller is room owner
-    // set all players as muted
-    // call LiveKit to mute all
+    // set all players as muted in DB
+    // schedule internal action for LiveKit sync
   },
 });
 
@@ -226,10 +228,13 @@ export const muteAll = mutation({
 export const unmuteAll = mutation({
   args: { gameId: v.id("games") },
   handler: async (ctx, { gameId }) => {
-    // clear mutedPlayers list
-    // restore phase-based permissions via LiveKit
+    // clear mutedPlayers list in DB
+    // schedule internal action to restore phase-based permissions via LiveKit
   },
 });
+
+// Internal action that makes the actual LiveKit API call (HTTP)
+// export const syncLivekitPermissions = internalAction({ ... })
 ```
 
 - [ ] **Step 3: Update getCanPublish to respect owner mutes**
