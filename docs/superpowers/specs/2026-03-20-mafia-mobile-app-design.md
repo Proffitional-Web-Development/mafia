@@ -54,33 +54,55 @@ A React Native mobile application for the existing Mafia web game. Shares the sa
 A unified interface that all three mode adapters implement. The UI layer consumes only this interface.
 
 ```typescript
+// Connection config per mode
+type ModeConfig =
+  | { mode: "online"; convexUrl: string; authToken: string }
+  | { mode: "lan"; host?: boolean; hostAddress?: string; displayName: string }
+  | { mode: "local"; playerNames: string[] };
+
 interface GameAdapter {
   // Connection
   connect(config: ModeConfig): Promise<void>;
   disconnect(): Promise<void>;
+  onConnectionLost(handler: () => void): void;
+  reconnect(): Promise<void>;
 
   // Room
   createRoom(settings: RoomSettings): Promise<string>; // returns room code
   joinRoom(code: string, password?: string): Promise<void>;
   leaveRoom(): Promise<void>;
   updateSettings(settings: Partial<RoomSettings>): Promise<void>;
+  kickPlayer(playerId: string): Promise<void>;
 
   // Game flow
   startGame(): Promise<void>;
   skipPhase(): Promise<void>;
 
-  // Actions
-  castVote(targetPlayerId: string): Promise<void>;
-  confirmVote(): Promise<void>;
-  useAbility(targetPlayerId: string): Promise<void>;
+  // Public voting
+  castPublicVote(targetPlayerId: string): Promise<void>;
+  skipPublicVote(): Promise<void>;
+  confirmPublicVoting(): Promise<void>; // owner only
+
+  // Mafia voting
+  castMafiaVote(targetPlayerId: string): Promise<void>;
+  confirmMafiaVoting(): Promise<void>; // auto or owner
+
+  // Abilities
+  useSheikhAbility(targetPlayerId: string): Promise<void>;
+  useGirlAbility(targetPlayerId: string): Promise<void>;
+  confirmAbilityAction(): Promise<void>;
+
+  // Chat
   sendChat(message: ChatMessage): Promise<void>;
   sendReaction(emoji: string): Promise<void>;
 
-  // Subscriptions (reactive)
-  subscribeGameState(): Observable<GameState>;
-  subscribeChat(): Observable<ChatMessage[]>;
-  subscribePlayers(): Observable<Player[]>;
-  subscribeVotes(): Observable<Vote[]>;
+  // Subscriptions — return unsubscribe functions.
+  // Online adapter bridges Convex useQuery hooks.
+  // LAN/Local adapters use EventEmitter pattern.
+  subscribeGameState(cb: (state: GameState) => void): () => void;
+  subscribeChat(cb: (messages: ChatMessage[]) => void): () => void;
+  subscribePlayers(cb: (players: Player[]) => void): () => void;
+  subscribeVotes(cb: (votes: Vote[]) => void): () => void;
 
   // Mode-specific capabilities
   capabilities: {
@@ -91,6 +113,8 @@ interface GameAdapter {
   };
 }
 ```
+
+**Error handling:** All adapter methods throw typed `GameError` instances with codes (`NOT_AUTHORIZED`, `INVALID_PHASE`, `PLAYER_DEAD`, `ROOM_FULL`, `CONNECTION_LOST`). The UI layer catches these and displays localized error messages.
 
 ### Tech Stack
 
@@ -103,10 +127,12 @@ interface GameAdapter {
 | Audio | Expo AV |
 | Notifications | expo-notifications + Convex actions for FCM/APNs |
 | LAN discovery | react-native-zeroconf (mDNS) |
-| LAN networking | On-device WebSocket server (ws) |
+| LAN networking | On-device WebSocket server via expo-dev-client (bare workflow required for iOS) |
 | Local state | In-memory game engine with React state |
 | i18n | react-native-intl (or i18next) with existing EN/AR translations |
 | Storage | expo-secure-store (auth tokens), AsyncStorage (preferences) |
+| QR codes | react-native-qrcode-svg (generate), expo-camera (scan) |
+| Deep linking | expo-linking with URL scheme `mafia://` + universal links |
 
 ---
 
@@ -143,6 +169,29 @@ interface GameAdapter {
 - Voting: pass phone to each player to cast vote privately, or owner reads options aloud
 - "Private peek" screen with large tap-to-reveal/hide for role secrecy
 - Minimal UI focused on phase flow and secrecy
+
+### Authentication Per Mode
+
+- **Online**: Full Convex auth (email/password, Google OAuth). Same as web — shared accounts.
+- **LAN**: No account required. Players enter a display name when joining. Host assigns names to in-game player slots. No persistence beyond the session.
+- **Local**: No auth at all. Owner enters player names during setup. Pure in-memory.
+
+### Reconnection & Connection Resilience
+
+- **Online**: Convex SDK handles reconnection automatically. App listens for `onConnectionLost` and shows "Reconnecting..." overlay. Existing `isConnected` field on `players` table tracks status. If disconnected > 30s grace period, player is auto-eliminated (matching web behavior from T16).
+- **LAN**: WebSocket client auto-reconnects with exponential backoff (1s, 2s, 4s, max 10s). If host device sleeps, clients see "Host disconnected" and wait up to 60s. Host resumes game state from in-memory engine on wake. If host is permanently lost, game is abandoned.
+- **Local**: No reconnection needed (single device, in-memory).
+- **Mobile-specific**: App backgrounding triggers a local notification "You're in an active game" to prompt return. `AppState` listener pauses/resumes subscriptions.
+
+### LAN Mode on iOS — Technical Note
+
+Running a WebSocket server on iOS requires `expo-dev-client` (custom development build) rather than Expo Go, since Expo managed workflow doesn't support raw TCP listeners. The app will use a development build for both platforms. This is standard for production apps and doesn't limit App Store distribution.
+
+### Deep Linking
+
+- URL scheme: `mafia://join/{roomCode}` — opens app directly to room join flow
+- Universal links: `https://yourdomain.com/join/{roomCode}` — works when app is installed, falls back to web
+- LAN mode: QR code encodes `mafia://lan/{hostIp}/{roomCode}` for quick join
 
 ---
 
@@ -280,7 +329,15 @@ This module is used by:
 - **Local adapter**: Single device runs it in-memory
 - **Online adapter**: Does NOT use it (Convex runs authoritative logic server-side)
 
-The shared module must produce identical outcomes to the Convex functions. Keep them in sync via shared test suites.
+### Sync Strategy
+
+The shared game engine is the **single source of truth** for game rules. Convex functions will be refactored to import and call the shared module for all pure logic (role distribution, vote tallying, win conditions, validation). Convex functions retain responsibility for database operations, auth checks, and scheduling — but delegate rule logic to the shared module.
+
+This eliminates drift by design: there's one implementation, not two.
+
+**Package structure:** `packages/game-engine/` is a pure TypeScript package with no Convex or React Native dependencies. It exports pure functions that take state and return results. Both Convex functions and LAN/Local adapters consume it.
+
+**Testing:** The shared module has its own unit test suite. Integration tests verify that Convex functions calling the module produce the same outcomes as LAN/Local adapters calling it directly.
 
 ---
 
@@ -388,11 +445,15 @@ Extract the shared game logic into `packages/game-engine/` so both web (for pote
 - EN/AR with RTL
 - iOS + Android
 
+**Included — audio clarification:**
+- Voice clips (6 Arabic prerecorded clips from T30) are included in v1 for online and LAN modes via expo-av
+- Phase audio cues (ambient sounds per phase transition from T33) are excluded from v1 — these are different from voice clips
+
 **Excluded (v2+):**
 - Theme color customization
-- Coordinator/spectator mode
+- Coordinator/spectator mode (note: adapter interface should be designed to accommodate `setCoordinatorAction()` in v2)
 - Game event history timeline
 - Custom mafia count UI
 - Round summary modal
-- Phase audio cues
+- Phase audio cues (T33 ambient sounds per phase)
 - Advanced settings (per-phase durations)
