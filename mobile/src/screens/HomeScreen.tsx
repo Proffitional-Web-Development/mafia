@@ -1,43 +1,159 @@
+import { useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { colors, spacing, fontSize } from "../theme";
 import { commonStyles } from "../lib/styles";
+import { ModePickerModal, type GameMode } from "../components/ModePickerModal";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalPurpose, setModalPurpose] = useState<"create" | "join">("create");
+
+  function openCreate() {
+    setModalPurpose("create");
+    setModalVisible(true);
+  }
+
+  function openJoin() {
+    setModalPurpose("join");
+    setModalVisible(true);
+  }
+
+  function handleModeSelect(mode: GameMode) {
+    setModalVisible(false);
+    if (modalPurpose === "create") {
+      if (mode === "online") {
+        // TODO: call createRoom Convex mutation, then navigate with real roomId
+        navigation.navigate("RoomLobby", { roomId: "DEMO01", mode });
+      } else if (mode === "lan") {
+        navigation.navigate("LanBrowser");
+      } else {
+        navigation.navigate("LocalSetup");
+      }
+    } else {
+      navigation.navigate("JoinRoom", { mode });
+    }
+  }
+
   return (
     <View style={[commonStyles.screen, styles.container]}>
-      <Text style={styles.title}>MAFIA</Text>
-      <Text style={styles.subtitle}>The Party Game</Text>
+      {/* Settings button */}
+      <Pressable
+        style={styles.settingsBtn}
+        onPress={() => navigation.navigate("Settings")}
+        accessibilityRole="button"
+        accessibilityLabel="Settings"
+      >
+        <Text style={styles.settingsIcon}>⚙</Text>
+      </Pressable>
+
+      {/* Hero */}
+      <View style={styles.hero}>
+        <Text style={styles.title}>MAFIA</Text>
+        <Text style={styles.subtitle}>The Party Game</Text>
+      </View>
+
+      {/* Actions */}
       <View style={styles.buttons}>
-        <Pressable style={styles.button}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.button,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={openCreate}
+          accessibilityRole="button"
+          accessibilityLabel="Create game"
+        >
           <Text style={styles.buttonText}>Create Game</Text>
         </Pressable>
-        <Pressable style={[styles.button, styles.secondaryButton]}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.button,
+            styles.secondaryButton,
+            pressed && styles.secondaryButtonPressed,
+          ]}
+          onPress={openJoin}
+          accessibilityRole="button"
+          accessibilityLabel="Join game"
+        >
           <Text style={styles.buttonText}>Join Game</Text>
         </Pressable>
       </View>
+
+      {/* Mode picker modal */}
+      <ModePickerModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        onSelect={handleModeSelect}
+        title={modalPurpose === "create" ? "Create Game" : "Join Game"}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { justifyContent: "center", alignItems: "center", padding: spacing.lg },
-  title: { color: colors.textPrimary, fontSize: 48, fontWeight: "bold", letterSpacing: 4 },
-  subtitle: { color: colors.textSecondary, fontSize: fontSize.md, marginTop: spacing.sm, marginBottom: spacing.xxl },
-  buttons: { width: "80%", gap: spacing.md },
+  container: {
+    justifyContent: "center",
+    alignItems: "center",
+    padding: spacing.lg,
+  },
+  settingsBtn: {
+    position: "absolute",
+    top: spacing.xl,
+    right: spacing.lg,
+    width: 44,
+    height: 44,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  settingsIcon: {
+    color: colors.textSecondary,
+    fontSize: 24,
+  },
+  hero: {
+    alignItems: "center",
+    marginBottom: spacing.xxl,
+  },
+  title: {
+    color: colors.textPrimary,
+    fontSize: 48,
+    fontWeight: "bold",
+    letterSpacing: 4,
+  },
+  subtitle: {
+    color: colors.textSecondary,
+    fontSize: fontSize.md,
+    marginTop: spacing.sm,
+  },
+  buttons: {
+    width: "80%",
+    gap: spacing.md,
+  },
   button: {
     backgroundColor: colors.primary,
     paddingVertical: spacing.md,
     borderRadius: 12,
     alignItems: "center",
+    minHeight: 52,
+    justifyContent: "center",
+  },
+  buttonPressed: {
+    backgroundColor: colors.primaryLight,
   },
   secondaryButton: {
     backgroundColor: "transparent",
     borderWidth: 1,
     borderColor: colors.primary,
   },
-  buttonText: { color: colors.textPrimary, fontSize: fontSize.md, fontWeight: "600" },
+  secondaryButtonPressed: {
+    backgroundColor: "rgba(131,17,212,0.15)",
+  },
+  buttonText: {
+    color: colors.textPrimary,
+    fontSize: fontSize.md,
+    fontWeight: "600",
+  },
 });

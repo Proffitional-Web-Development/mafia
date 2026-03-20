@@ -4,6 +4,12 @@ import type { RootStackParamList } from "./types";
 import { SplashScreen } from "../screens/SplashScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { AuthScreen } from "../screens/AuthScreen";
+import { JoinRoomScreen } from "../screens/JoinRoomScreen";
+import { RoomLobbyScreen } from "../screens/RoomLobbyScreen";
+import { GameScreen } from "../screens/GameScreen";
+import { SettingsScreen } from "../screens/SettingsScreen";
+import { LocalSetupScreen } from "../screens/LocalSetupScreen";
+import { LanBrowserScreen } from "../screens/LanBrowserScreen";
 import { colors } from "../theme";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -29,8 +35,14 @@ export function RootNavigator() {
           options={{ animation: "fade" }}
         />
 
-        {/* Authenticated */}
+        {/* Authenticated — main flow */}
         <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="JoinRoom" component={JoinRoomScreen} />
+        <Stack.Screen name="RoomLobby" component={RoomLobbyScreen} />
+        <Stack.Screen name="Game" component={GameScreen} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="LocalSetup" component={LocalSetupScreen} />
+        <Stack.Screen name="LanBrowser" component={LanBrowserScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
