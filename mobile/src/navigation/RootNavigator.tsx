@@ -1,6 +1,8 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import type { NavigationContainerRef } from "@react-navigation/native";
 import type { RootStackParamList } from "./types";
+import { linking } from "../linking/config";
 import { SplashScreen } from "../screens/SplashScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { AuthScreen } from "../screens/AuthScreen";
@@ -11,12 +13,17 @@ import { SettingsScreen } from "../screens/SettingsScreen";
 import { LocalSetupScreen } from "../screens/LocalSetupScreen";
 import { LanBrowserScreen } from "../screens/LanBrowserScreen";
 import { colors } from "../theme";
+import type { RefObject } from "react";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export function RootNavigator() {
+interface Props {
+  navigationRef?: RefObject<NavigationContainerRef<RootStackParamList> | null>;
+}
+
+export function RootNavigator({ navigationRef }: Props) {
   return (
-    <NavigationContainer>
+    <NavigationContainer linking={linking} ref={navigationRef}>
       <Stack.Navigator
         initialRouteName="Splash"
         screenOptions={{

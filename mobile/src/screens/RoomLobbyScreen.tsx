@@ -15,6 +15,7 @@ import type { RoomSettings } from "@mafia/engine";
 import { colors, spacing, fontSize } from "../theme";
 import { commonStyles } from "../lib/styles";
 import { PlayerList, type PlayerInfo } from "../components/PlayerList";
+import { ShareButton } from "../components/ShareButton";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RoomLobby">;
 
@@ -99,6 +100,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
             <Text style={styles.copyIcon}>⎘</Text>
           </Pressable>
           <Text style={styles.copyHint}>Tap to copy and share</Text>
+          <ShareButton roomCode={roomCode} />
         </View>
 
         {/* Players */}
