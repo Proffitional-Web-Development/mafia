@@ -1,4 +1,8 @@
 import { ConvexError, v } from "convex/values";
+import {
+  BOY_REVENGE_MS,
+  getWinnerFaction as engineGetWinnerFaction,
+} from "@mafia/engine";
 
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -12,24 +16,12 @@ import {
 import { logGameEvent } from "./gameEvents";
 import { requireAuthUserId } from "./lib/auth";
 
-const BOY_REVENGE_MS = 30_000;
-
 type EliminationCause = "publicVote" | "mafiaVote";
 
-function getAliveCounts(players: Doc<"players">[]) {
-  const alivePlayers = players.filter((player) => player.isAlive);
-  const aliveMafia = alivePlayers.filter(
-    (player) => player.role === "mafia",
-  ).length;
-  const aliveCitizens = alivePlayers.length - aliveMafia;
-  return { aliveMafia, aliveCitizens };
-}
-
 function getWinnerFaction(players: Doc<"players">[]) {
-  const { aliveMafia, aliveCitizens } = getAliveCounts(players);
-  if (aliveMafia === 0) return "citizens" as const;
-  if (aliveMafia >= aliveCitizens) return "mafia" as const;
-  return null;
+  return engineGetWinnerFaction(
+    players.map((p) => ({ id: String(p._id), role: p.role, isAlive: p.isAlive })),
+  );
 }
 
 async function checkAndTriggerWinCondition(

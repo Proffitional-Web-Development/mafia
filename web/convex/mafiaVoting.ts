@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { resolveMafiaVoting as engineResolveMafiaVoting } from "@mafia/engine";
 
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
@@ -94,33 +95,20 @@ async function resolveMafiaVoting(
     )
     .collect();
 
+  const voteResolution = engineResolveMafiaVoting(
+    votes.map((v) => ({ targetId: v.targetId ? String(v.targetId) : undefined })),
+  );
+
   const tally: Record<string, number> = {};
   for (const vote of votes) {
     if (!vote.targetId) continue;
     tally[vote.targetId] = (tally[vote.targetId] ?? 0) + 1;
   }
 
-  const entries = Object.entries(tally);
-  let eliminatedPlayerId: string | null = null;
-  let noElimination = false;
-  let wasRandomTieBreak = false;
-  let tiedPlayerIds: string[] = [];
-
-  if (entries.length === 0) {
-    noElimination = true;
-  } else {
-    const maxVotes = Math.max(...entries.map(([, count]) => count));
-    const top = entries.filter(([, count]) => count === maxVotes);
-
-    if (top.length > 1) {
-      wasRandomTieBreak = true;
-      tiedPlayerIds = top.map(([playerId]) => playerId);
-      const randomIndex = Math.floor(Math.random() * top.length);
-      eliminatedPlayerId = top[randomIndex][0];
-    } else {
-      eliminatedPlayerId = top[0][0];
-    }
-  }
+  let eliminatedPlayerId: string | null = voteResolution.eliminated;
+  let noElimination = eliminatedPlayerId === null;
+  const wasRandomTieBreak = voteResolution.wasRandomTieBreak;
+  const tiedPlayerIds = voteResolution.tiedPlayerIds;
 
   let protectionBlocked = false;
   const intendedEliminatedPlayerId = eliminatedPlayerId;

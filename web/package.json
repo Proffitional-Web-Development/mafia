@@ -16,6 +16,7 @@
     "test": "node -e \"console.log('No tests yet')\""
   },
   "dependencies": {
+    "@mafia/engine": "workspace:*",
     "@auth/core": "^0.37.4",
     "@convex-dev/auth": "^0.0.90",
     "@sentry/nextjs": "^10.38.0",

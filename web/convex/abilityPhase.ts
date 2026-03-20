@@ -1,14 +1,11 @@
 import { ConvexError, v } from "convex/values";
+import { isAbilityPhaseComplete, toFaction } from "@mafia/engine";
 
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
 import { logGameEvent } from "./gameEvents";
 import { requireAuthUserId } from "./lib/auth";
-
-function toFaction(role: Doc<"players">["role"]): "mafia" | "citizens" {
-  return role === "mafia" ? "mafia" : "citizens";
-}
 
 async function getGameInAbilityPhaseOrThrow(
   ctx: MutationCtx,
@@ -82,13 +79,7 @@ async function maybeCompleteAbilityPhase(
     )
     .collect();
 
-  const sheikhAction = actionsThisRound.find((a) => a.role === "sheikh");
-  const girlAction = actionsThisRound.find((a) => a.role === "girl");
-
-  const sheikhDone = !hasAliveSheikh || Boolean(sheikhAction?.confirmed);
-  const girlDone = !hasAliveGirl || Boolean(girlAction?.confirmed);
-
-  if (!sheikhDone || !girlDone) {
+  if (!isAbilityPhaseComplete(actionsThisRound, hasAliveSheikh, hasAliveGirl)) {
     return;
   }
 
