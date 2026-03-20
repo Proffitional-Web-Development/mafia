@@ -8,6 +8,8 @@ import { PhaseRouter } from "../components/game/PhaseRouter";
 import type { GamePhase } from "../components/game/PhaseHeader";
 import type { PlayerData } from "../components/game/PlayerCircle";
 import type { VoteCandidate } from "../components/game/VoteGrid";
+import { ChatDrawer } from "../components/game/ChatDrawer";
+import type { ChatMessageData } from "../components/game/ChatMessage";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Game">;
 
@@ -41,6 +43,41 @@ const PHASES: GamePhase[] = [
   "finished",
 ];
 
+const PLACEHOLDER_MESSAGES: ChatMessageData[] = [
+  {
+    id: "m1",
+    senderId: "p2",
+    senderName: "Alice",
+    text: "I think Bob is suspicious...",
+    timestamp: Date.now() - 120000,
+  },
+  {
+    id: "m2",
+    senderId: "p3",
+    senderName: "Bob",
+    text: "Trust me, I'm innocent",
+    timestamp: Date.now() - 90000,
+    isTemplate: true,
+  },
+  {
+    id: "m3",
+    senderId: "p5",
+    senderName: "Dave",
+    text: "Ya Batl",
+    timestamp: Date.now() - 60000,
+    isVoiceClip: true,
+    voiceClipKey: "ya_patl",
+  },
+  {
+    id: "m4",
+    senderId: "anon",
+    senderName: "anon",
+    text: "Target Alice tonight",
+    timestamp: Date.now() - 30000,
+    isAnonymous: true,
+  },
+];
+
 export function GameScreen({ route }: Props) {
   const [phaseIndex, setPhaseIndex] = useState(0);
   const phase = PHASES[phaseIndex];
@@ -48,6 +85,27 @@ export function GameScreen({ route }: Props) {
 
   const nextPhase = () => setPhaseIndex((i) => Math.min(i + 1, PHASES.length - 1));
   const prevPhase = () => setPhaseIndex((i) => Math.max(i - 1, 0));
+
+  const [chatOpen, setChatOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessageData[]>(PLACEHOLDER_MESSAGES);
+  const [unread, setUnread] = useState(2);
+
+  const handleOpenChat = () => {
+    setChatOpen(true);
+    setUnread(0);
+  };
+
+  const handleSend = (text: string, _channel: "public" | "mafia", isTemplate?: boolean) => {
+    const msg: ChatMessageData = {
+      id: `m${Date.now()}`,
+      senderId: MY_PLAYER_ID,
+      senderName: "You",
+      text,
+      timestamp: Date.now(),
+      isTemplate: isTemplate ?? false,
+    };
+    setMessages((prev) => [msg, ...prev]);
+  };
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -100,10 +158,27 @@ export function GameScreen({ route }: Props) {
         </TouchableOpacity>
       </View>
 
-      {/* Chat FAB placeholder */}
-      <TouchableOpacity style={styles.chatFab} activeOpacity={0.8}>
+      {/* Chat FAB */}
+      <TouchableOpacity style={styles.chatFab} onPress={handleOpenChat} activeOpacity={0.8}>
         <Text style={styles.chatFabIcon}>💬</Text>
+        {unread > 0 && (
+          <View style={styles.fabBadge}>
+            <Text style={styles.fabBadgeText}>{unread > 9 ? "9+" : unread}</Text>
+          </View>
+        )}
       </TouchableOpacity>
+
+      {/* Chat Drawer */}
+      <ChatDrawer
+        visible={chatOpen}
+        onClose={() => setChatOpen(false)}
+        messages={messages}
+        myPlayerId={MY_PLAYER_ID}
+        isMafia={false}
+        canChat
+        onSend={handleSend}
+        unreadCount={unread}
+      />
     </SafeAreaView>
   );
 }
@@ -161,5 +236,22 @@ const styles = StyleSheet.create({
   },
   chatFabIcon: {
     fontSize: 22,
+  },
+  fabBadge: {
+    position: "absolute",
+    top: 2,
+    right: 2,
+    backgroundColor: colors.error,
+    borderRadius: 8,
+    minWidth: 16,
+    height: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  fabBadgeText: {
+    color: colors.textPrimary,
+    fontSize: 9,
+    fontWeight: "800",
   },
 });

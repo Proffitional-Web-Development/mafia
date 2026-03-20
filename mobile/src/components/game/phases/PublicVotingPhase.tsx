@@ -4,6 +4,8 @@ import { colors, fontSize, spacing } from "../../../theme";
 import { VoteGrid } from "../VoteGrid";
 import type { VoteCandidate } from "../VoteGrid";
 import { PhaseTimer } from "../PhaseTimer";
+import { EmojiReactionPicker } from "../EmojiReactionPicker";
+import { EmojiReactionBadge } from "../EmojiReactionBadge";
 
 interface Props {
   candidates: VoteCandidate[];
@@ -14,6 +16,7 @@ interface Props {
   onConfirmResults?: () => void;
   existingVoteId?: string | null;
   existingSkip?: boolean;
+  onReact?: (emoji: string, targetId?: string) => void;
 }
 
 export function PublicVotingPhase({
@@ -25,10 +28,17 @@ export function PublicVotingPhase({
   onConfirmResults,
   existingVoteId,
   existingSkip,
+  onReact,
 }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(existingVoteId ?? null);
   const [skipped, setSkipped] = useState(existingSkip ?? false);
   const [confirmed, setConfirmed] = useState(existingVoteId != null || existingSkip === true);
+  const [activeReaction, setActiveReaction] = useState<string | null>(null);
+
+  const handleReact = (emoji: string) => {
+    setActiveReaction(emoji);
+    onReact?.(emoji, selectedId ?? undefined);
+  };
 
   const handleVote = (id: string) => {
     if (confirmed) return;
@@ -96,6 +106,16 @@ export function PublicVotingPhase({
           <Text style={styles.ownerButtonText}>Confirm Voting Results</Text>
         </TouchableOpacity>
       )}
+
+      <View style={styles.reactionWrap}>
+        {activeReaction && (
+          <EmojiReactionBadge
+            emoji={activeReaction}
+            onDismiss={() => setActiveReaction(null)}
+          />
+        )}
+        <EmojiReactionPicker onReact={handleReact} />
+      </View>
     </View>
   );
 }
@@ -175,5 +195,10 @@ const styles = StyleSheet.create({
     color: "#f59e0b",
     fontSize: fontSize.sm,
     fontWeight: "700",
+  },
+  reactionWrap: {
+    alignItems: "center",
+    marginBottom: spacing.sm,
+    position: "relative",
   },
 });

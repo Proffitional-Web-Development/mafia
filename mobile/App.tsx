@@ -1,5 +1,6 @@
 import "react-native-get-random-values";
 import "react-native-reanimated";
+import "./src/i18n";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ConvexProvider } from "./src/providers/ConvexProvider";
