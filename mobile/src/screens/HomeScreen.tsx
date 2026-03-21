@@ -1,16 +1,20 @@
 import { useState } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable, Alert } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { colors, spacing, fontSize } from "../theme";
 import { commonStyles } from "../lib/styles";
 import { ModePickerModal, type GameMode } from "../components/ModePickerModal";
+import { useAdapterManager } from "../providers/AdapterManager";
+import { OnlineAdapter } from "../adapters/online-adapter";
+import { convex } from "../lib/convex";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
   const [modalVisible, setModalVisible] = useState(false);
   const [modalPurpose, setModalPurpose] = useState<"create" | "join">("create");
+  const { setAdapter } = useAdapterManager();
 
   function openCreate() {
     setModalPurpose("create");
@@ -22,12 +26,24 @@ export function HomeScreen({ navigation }: Props) {
     setModalVisible(true);
   }
 
-  function handleModeSelect(mode: GameMode) {
+  async function handleModeSelect(mode: GameMode) {
     setModalVisible(false);
     if (modalPurpose === "create") {
       if (mode === "online") {
-        // TODO: call createRoom Convex mutation, then navigate with real roomId
-        navigation.navigate("RoomLobby", { roomId: "DEMO01", mode });
+        try {
+          const adapter = new OnlineAdapter(convex);
+          setAdapter(adapter);
+          await adapter.connect({
+            mode: "online",
+            convexUrl: process.env.EXPO_PUBLIC_CONVEX_URL ?? "",
+            authToken: "",
+          });
+          await adapter.createRoom({});
+          const roomId = adapter.roomId!;
+          navigation.navigate("RoomLobby", { roomId, mode });
+        } catch (err) {
+          Alert.alert("Error", "Failed to create room. Please try again.");
+        }
       } else if (mode === "lan") {
         if (__DEV__) {
           navigation.navigate("LanBrowser");
