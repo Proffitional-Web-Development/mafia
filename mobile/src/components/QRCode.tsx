@@ -1,17 +1,21 @@
-import { View, Text, StyleSheet } from "react-native";
-import { colors, spacing, fontSize } from "../theme";
+import { View, StyleSheet } from "react-native";
+import QRCode from "react-native-qrcode-svg";
+import { colors } from "../theme";
 
 interface Props {
   value: string;
   size?: number;
 }
 
-// TODO: Replace with react-native-qrcode-svg when native build is available
 export function QRCodeView({ value, size = 200 }: Props) {
   return (
-    <View style={[styles.container, { width: size, height: size }]}>
-      <Text style={styles.text}>QR Code</Text>
-      <Text style={styles.value}>{value}</Text>
+    <View style={[styles.container, { width: size + 24, height: size + 24 }]}>
+      <QRCode
+        value={value}
+        size={size}
+        backgroundColor={colors.surface}
+        color={colors.textPrimary}
+      />
     </View>
   );
 }
@@ -25,6 +29,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  text: { color: colors.textMuted, fontSize: fontSize.sm },
-  value: { color: colors.textSecondary, fontSize: fontSize.xs, marginTop: spacing.xs },
 });
