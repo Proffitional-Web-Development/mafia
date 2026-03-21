@@ -1,0 +1,17 @@
+export const colors = {
+  bg: "#0a0a0f",
+  surface: "#141420",
+  surfaceLight: "#1e1e2e",
+  border: "rgba(255, 255, 255, 0.1)",
+  textPrimary: "#ffffff",
+  textSecondary: "rgba(255, 255, 255, 0.7)",
+  textMuted: "rgba(255, 255, 255, 0.4)",
+  primary: "#8311d4",
+  primaryLight: "#9b3de0",
+  error: "#ef4444",
+  success: "#22c55e",
+  mafia: "#ec1313",
+  citizens: "#8311d4",
+  frostedBg: "rgba(255, 255, 255, 0.05)",
+  frostedBorder: "rgba(255, 255, 255, 0.1)",
+} as const;

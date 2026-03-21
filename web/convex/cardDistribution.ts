@@ -1,10 +1,9 @@
 import { ConvexError, v } from "convex/values";
+import { buildRoleList } from "@mafia/engine";
 
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, type QueryCtx, query } from "./_generated/server";
 import { requireAuthUserId } from "./lib/auth";
-import { getAutoMafiaCount, validateMafiaCount } from "./lib/gameRules";
-import type { PlayerRole } from "./schema";
 
 const MAX_UINT32_PLUS_ONE = 0x1_0000_0000;
 
@@ -30,20 +29,9 @@ function getSecureRandomInt(maxExclusive: number): number {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Role distribution algorithm
-// ---------------------------------------------------------------------------
-
-/**
- * Determine how many mafia members based on player count.
- * Rough rule: ~1/3 mafia (min 1, max 4).
- */
-function getMafiaCount(playerCount: number): number {
-  return getAutoMafiaCount(playerCount);
-}
-
 /**
  * Fisher–Yates shuffle (in-place).
+ * Uses globalThis.crypto for security in the Convex runtime.
  */
 function shuffleArray<T>(arr: T[]): T[] {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -64,67 +52,6 @@ async function hasCardsDistributedEvent(ctx: QueryCtx, gameId: Id<"games">) {
     .collect();
 
   return players.some((player) => player.role !== "citizen");
-}
-
-interface RoomSettings {
-  mafiaCount?: number;
-  enabledRoles: {
-    sheikh: boolean;
-    girl: boolean;
-    boy: boolean;
-  };
-}
-
-/**
- * Build an ordered role list for the given player count and settings.
- * Returns an array of `PlayerRole` with length === playerCount.
- */
-function buildRoleList(
-  playerCount: number,
-  settings: RoomSettings,
-): PlayerRole[] {
-  let mafiaCount = getMafiaCount(playerCount);
-
-  if (settings.mafiaCount !== undefined) {
-    const validation = validateMafiaCount(settings.mafiaCount, playerCount);
-    if (validation.valid) {
-      mafiaCount = settings.mafiaCount;
-    } else {
-      console.warn(
-        `[cardDistribution] Invalid custom mafiaCount=${settings.mafiaCount} for playerCount=${playerCount}. Falling back to auto=${mafiaCount}.`,
-      );
-    }
-  }
-
-  const roles: PlayerRole[] = [];
-
-  // 1. Assign mafia slots
-  for (let i = 0; i < mafiaCount; i++) {
-    roles.push("mafia");
-  }
-
-  let citizenSlots = playerCount - mafiaCount;
-
-  // 2. Assign special citizen roles (one each, if enabled and slots remain)
-  if (settings.enabledRoles.sheikh && citizenSlots > 0) {
-    roles.push("sheikh");
-    citizenSlots--;
-  }
-  if (settings.enabledRoles.girl && citizenSlots > 0) {
-    roles.push("girl");
-    citizenSlots--;
-  }
-  if (settings.enabledRoles.boy && citizenSlots > 0) {
-    roles.push("boy");
-    citizenSlots--;
-  }
-
-  // 3. Fill remaining with plain citizens
-  for (let i = 0; i < citizenSlots; i++) {
-    roles.push("citizen");
-  }
-
-  return roles;
 }
 
 // ---------------------------------------------------------------------------

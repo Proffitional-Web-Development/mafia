@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { MAX_PUBLIC_RUNOFF_SUBROUNDS } from "@mafia/engine";
 
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
@@ -13,7 +14,6 @@ import { logGameEvent } from "./gameEvents";
 import { requireAuthUserId } from "./lib/auth";
 
 const PUBLIC_VOTING_MS = 45_000;
-const MAX_PUBLIC_RUNOFF_SUBROUNDS = 1;
 
 async function requireAlivePlayer(
   ctx: MutationCtx,

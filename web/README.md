@@ -1,67 +1,120 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mafia — Web App
+
+Next.js web client for the Mafia party game with Convex real-time backend.
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **UI:** React 19, Tailwind CSS 4
+- **Backend:** Convex (real-time DB, serverless functions, auth)
+- **Auth:** @convex-dev/auth (password + Google OAuth)
+- **Voice:** LiveKit (WebRTC)
+- **i18n:** next-intl (English + Arabic, RTL support)
+- **Error Tracking:** Sentry (optional)
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# From monorepo root
+pnpm install
+
+# Start dev server (Next.js + Convex)
+pnpm dev:web
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start Next.js + Convex dev servers |
+| `pnpm dev:https` | Start with HTTPS (for OAuth testing) |
+| `pnpm build` | Production build |
+| `pnpm start` | Start production server |
+| `pnpm lint` | ESLint + Prettier check |
+| `pnpm format` | Auto-format with Prettier |
+| `pnpm typecheck` | TypeScript check |
 
-## Learn More
+## Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.local.example` to `.env.local` and fill in:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `CONVEX_DEPLOYMENT` | Yes | Convex deployment ID (e.g., `dev:team-project`) |
+| `NEXT_PUBLIC_CONVEX_URL` | Yes | Convex cloud URL |
+| `LIVEKIT_URL` | For voice | LiveKit server URL |
+| `LIVEKIT_API_KEY` | For voice | LiveKit API key |
+| `LIVEKIT_API_SECRET` | For voice | LiveKit API secret |
+| `NEXT_PUBLIC_SENTRY_DSN` | Optional | Sentry error tracking |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+web/
+├── app/
+│   └── [locale]/           # i18n routes (en, ar)
+│       ├── auth/            # Sign in / sign up
+│       ├── game/            # Game session
+│       ├── room/            # Room lobby
+│       └── settings/        # User settings
+├── components/              # React components
+│   ├── game/                # Phase-specific game UI
+│   ├── providers/           # Context providers
+│   └── ui/                  # Shared UI components
+├── convex/                  # Convex backend
+│   ├── auth.ts              # Auth configuration
+│   ├── rooms.ts             # Room CRUD + joining
+│   ├── stateMachine.ts      # Game phase machine
+│   ├── publicVoting.ts      # Public voting logic
+│   ├── mafiaVoting.ts       # Mafia voting logic
+│   ├── abilityPhase.ts      # Sheikh/Girl/Boy abilities
+│   ├── chat.ts              # Chat messaging
+│   ├── voice.ts             # LiveKit voice chat
+│   ├── pushNotifications.ts # Expo push notifications
+│   └── schema.ts            # Database schema
+├── hooks/                   # Custom React hooks
+├── lib/                     # Utilities
+├── locales/                 # Translation files (en.json, ar.json)
+└── public/
+    └── audio/phases/        # Phase transition sound files
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Convex Backend
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The backend is server-authoritative — clients never set roles, winners, or eliminations.
+
+**Key tables:** users, rooms, games, players, votes, actions, gameEvents, chatMessages
+
+```bash
+# Open Convex dashboard
+npx convex dashboard
+```
 
 ## Localization (EN/AR)
 
-This project uses `next-intl` with locale-prefixed routes:
+Uses `next-intl` with locale-prefixed routes (`/en/...`, `/ar/...`).
 
-- English: `/en/...`
-- Arabic: `/ar/...`
+**Translation files:** `locales/en.json`, `locales/ar.json`
 
-### Translation files
+**Adding strings:**
+1. Add key to both `en.json` and `ar.json`
+2. Use `useTranslations("namespace")` in components
+3. Never hardcode user-facing text
 
-- `locales/en.json`
-- `locales/ar.json`
+**RTL support:** `useDirection()` hook derives direction from locale. Use logical CSS properties (not left/right).
 
-Both files must keep the same key structure.
+## Deployment
 
-### Adding new strings
+### Docker
 
-1. Add a new key in `locales/en.json`.
-2. Add the same key in `locales/ar.json`.
-3. Read it in UI with `useTranslations("namespace")`.
-4. Do not hardcode user-facing text in components.
+```bash
+docker compose -f docker-compose.prod.yml up -d
+```
 
-### Direction and RTL/LTR
+Multi-stage Node 20 Alpine build, serves on port 3000 with health checks at `/api/health`.
 
-- Locale direction is derived from locale via `useDirection()` in `hooks/use-direction.ts`.
-- `LocaleProvider` updates page direction and syncs `document.documentElement` attributes.
-- Use direction-safe styles (logical alignment / spacing) and avoid left/right-specific assumptions.
+### Vercel
 
-### Locale switcher
-
-Manual switching is available via `LanguageSwitcher`, which preserves current route and swaps locale.
+Deploy directly via Vercel with the Convex integration.

@@ -1,4 +1,12 @@
 import { ConvexError, v } from "convex/values";
+import {
+  getAliveCounts as engineGetAliveCounts,
+  getDeadlineMs,
+  getNextPhase,
+  getWinnerFaction as engineGetWinnerFaction,
+  isTimedPhase,
+  shouldSkipAbilityPhase,
+} from "@mafia/engine";
 
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -14,34 +22,15 @@ import { logGameEvent } from "./gameEvents";
 import { requireAuthUserId } from "./lib/auth";
 import { logger } from "./lib/logger";
 
-const PHASE_ORDER = [
-  "lobby",
-  "cardDistribution",
-  "discussion",
-  "publicVoting",
-  "abilityPhase",
-  "mafiaVoting",
-  "resolution",
-  "endCheck",
-] as const;
-
-type CorePhase = (typeof PHASE_ORDER)[number];
-type TimedPhase =
+type CorePhase =
+  | "lobby"
+  | "cardDistribution"
   | "discussion"
   | "publicVoting"
   | "abilityPhase"
-  | "mafiaVoting";
-
-const PHASE_TO_INDEX: Record<CorePhase, number> = {
-  lobby: 0,
-  cardDistribution: 1,
-  discussion: 2,
-  publicVoting: 3,
-  abilityPhase: 4,
-  mafiaVoting: 5,
-  resolution: 6,
-  endCheck: 7,
-};
+  | "mafiaVoting"
+  | "resolution"
+  | "endCheck";
 
 type TransitionReason =
   | "manual"
@@ -57,80 +46,26 @@ function assertOrThrow(condition: unknown, message: string) {
 }
 
 function getNominalNextPhase(current: CorePhase): CorePhase {
-  const currentIndex = PHASE_TO_INDEX[current];
-  if (current === "endCheck") {
-    return "discussion";
-  }
-  return PHASE_ORDER[currentIndex + 1];
+  return getNextPhase(current) as CorePhase;
 }
 
-function toMsFromSeconds(seconds: number) {
-  return Math.max(5_000, Math.floor(seconds * 1_000));
-}
-
-function getDeadlineMs(
+function getDeadlineMsForRoom(
   nextPhase: CorePhase,
   room: Doc<"rooms">,
 ): number | undefined {
-  if (nextPhase === "discussion") {
-    return toMsFromSeconds(room.settings.discussionDuration);
-  }
-  if (nextPhase === "publicVoting") {
-    const duration = room.settings.publicVotingDuration;
-    if (duration === null) return undefined;
-    return toMsFromSeconds(duration ?? 45);
-  }
-  if (nextPhase === "abilityPhase") {
-    const duration = room.settings.abilityPhaseDuration;
-    if (duration === null) return undefined;
-    return toMsFromSeconds(duration ?? 30);
-  }
-  if (nextPhase === "mafiaVoting") {
-    const duration = room.settings.mafiaVotingDuration;
-    if (duration === null) return undefined;
-    return toMsFromSeconds(duration ?? 45);
-  }
-  return undefined;
-}
-
-function isTimedPhase(phase: CorePhase): phase is TimedPhase {
-  return (
-    phase === "discussion" ||
-    phase === "publicVoting" ||
-    phase === "abilityPhase" ||
-    phase === "mafiaVoting"
-  );
+  return getDeadlineMs(nextPhase, room.settings);
 }
 
 function getAliveCounts(players: Doc<"players">[]) {
-  const alivePlayers = players.filter((player) => player.isAlive);
-  const aliveMafia = alivePlayers.filter(
-    (player) => player.role === "mafia",
-  ).length;
-  const aliveCitizens = alivePlayers.length - aliveMafia;
-  const hasAliveSheikh = alivePlayers.some(
-    (player) => player.role === "sheikh",
+  return engineGetAliveCounts(
+    players.map((p) => ({ id: String(p._id), role: p.role, isAlive: p.isAlive })),
   );
-  const hasAliveGirl = alivePlayers.some((player) => player.role === "girl");
-
-  return {
-    alivePlayers,
-    aliveMafia,
-    aliveCitizens,
-    hasAliveSheikh,
-    hasAliveGirl,
-  };
 }
 
 function getWinnerFaction(players: Doc<"players">[]) {
-  const { aliveMafia, aliveCitizens } = getAliveCounts(players);
-  if (aliveMafia === 0) {
-    return "citizens" as const;
-  }
-  if (aliveMafia >= aliveCitizens) {
-    return "mafia" as const;
-  }
-  return null;
+  return engineGetWinnerFaction(
+    players.map((p) => ({ id: String(p._id), role: p.role, isAlive: p.isAlive })),
+  );
 }
 
 async function evaluateWinCondition(
@@ -328,11 +263,7 @@ async function transitionCore(
     );
   }
 
-  if (
-    nextPhase === "abilityPhase" &&
-    !counts.hasAliveSheikh &&
-    !counts.hasAliveGirl
-  ) {
+  if (nextPhase === "abilityPhase" && shouldSkipAbilityPhase(counts)) {
     nextPhase = "mafiaVoting";
   }
 
@@ -363,7 +294,7 @@ async function transitionCore(
   }
 
   const nextPhaseToken = (game.phaseToken ?? 0) + 1;
-  const deadlineDurationMs = getDeadlineMs(nextPhase, room);
+  const deadlineDurationMs = getDeadlineMsForRoom(nextPhase, room);
   const phaseDeadlineAt = deadlineDurationMs
     ? now + deadlineDurationMs
     : undefined;

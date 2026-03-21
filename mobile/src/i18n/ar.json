@@ -1,0 +1,733 @@
+{
+  "common": {
+    "language": "اللغة",
+    "english": "الإنجليزية",
+    "arabic": "العربية",
+    "home": "الرئيسية",
+    "lobby": "الردهة",
+    "profile": "الملف الشخصي",
+    "or": "أو",
+    "loading": "جارٍ التحميل...",
+    "pleaseWait": "يرجى الانتظار...",
+    "userAvatar": "صورة المستخدم",
+    "userAvatarFor": "صورة {username}",
+    "copy": "نسخ",
+    "copied": "تم النسخ!",
+    "skipToContent": "تخطَّ إلى المحتوى",
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "back": "رجوع",
+    "close": "إغلاق",
+    "you": "أنت",
+    "owner": "المالك",
+    "spectating": "مشاهدة",
+    "dead": "ميت",
+    "alive": "حي",
+    "round": "الجولة {number}",
+    "players": "اللاعبون",
+    "settings": "الإعدادات",
+    "error": "خطأ",
+    "networkError": "خطأ في الشبكة. يرجى المحاولة مرة أخرى."
+  },
+  "home": {
+    "title": "لعبة المافيا",
+    "trustNoOne": "لا تثق بأحد",
+    "onlinePlayers": "اللاعبون المتصلون",
+    "description": "يلزم تسجيل الدخول للوصول إلى ميزات اللعب.",
+    "goToGame": "اذهب إلى اللعبة",
+    "completeProfile": "أكمل الملف الشخصي",
+    "signInOrSignUp": "تسجيل الدخول / إنشاء حساب",
+    "subtitle": "لعبة الحفلات"
+  },
+  "auth": {
+    "signIn": "تسجيل الدخول",
+    "welcome": "مرحباً",
+    "continue": "متابعة",
+    "noGuestAccess": "لا يُسمح بالدخول كضيف.",
+    "email": "البريد الإلكتروني",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "authenticationFailed": "فشلت عملية تسجيل الدخول.",
+    "googleSignInFailed": "فشل تسجيل الدخول عبر Google.",
+    "title": "مافيا",
+    "subtitle": "سجّل دخولك للعب",
+    "usernameRequired": "اسم المستخدم وكلمة المرور مطلوبان.",
+    "notWired": "التوثيق غير مفعّل بعد.",
+    "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "signUpSuccess": "تم إنشاء الحساب!",
+    "usernameRules": "٣-٢٤ حرفاً، أحرف وأرقام وشرطات سفلية"
+  },
+  "onboarding": {
+    "title": "أكمل ملفك الشخصي",
+    "description": "اختر اسم مستخدم فريدًا وصورة اختيارية.",
+    "username": "اسم المستخدم",
+    "displayName": "الاسم المعروض",
+    "saving": "جارٍ الحفظ...",
+    "saveProfile": "حفظ الملف الشخصي",
+    "avatarUploadFailed": "فشل رفع الصورة الرمزية.",
+    "profileSetupFailed": "فشل إعداد الملف الشخصي."
+  },
+  "game": {
+    "loadingSession": "جارٍ تحميل جلستك...",
+    "lobbyTitle": "ردهة اللعبة",
+    "fallbackPlayer": "لاعب",
+    "noEmail": "لا يوجد بريد إلكتروني",
+    "logout": "تسجيل الخروج",
+    "currentTime": "الوقت الحالي: {value}",
+    "timer": {
+      "manualControl": "تحكم يدوي",
+      "waitingForHost": "بانتظار المضيف للمتابعة"
+    },
+    "coordinator": {
+      "title": "عرض المنسق",
+      "hostCoordinating": "المضيف ينسق هذه اللعبة",
+      "cannotAct": "المنسقون لا يمكنهم اتخاذ إجراءات",
+      "promoted": "تم إقصاؤك! بصفتك المضيف، لديك الآن صلاحية المنسق.",
+      "eliminatedBadge": "مُقصى (منسق)",
+      "readOnlyChat": "للقراءة فقط — لا يمكن للمنسقين إرسال رسائل",
+      "playersTab": "اللاعبون",
+      "activityTab": "النشاط",
+      "chatTab": "الدردشة",
+      "activityLog": "سجل النشاط",
+      "votesRound": "التصويتات (الجولة {round})",
+      "publicVotes": "التصويتات العلنية",
+      "mafiaVotes": "تصويتات المافيا",
+      "noVotesYet": "لا أصوات بعد",
+      "skip": "تخطي",
+      "actionsRound": "الإجراءات (الجولة {round})",
+      "noActions": "لا إجراءات بعد",
+      "targeted": "استهدف",
+      "unknown": "غير معروف",
+      "manual": "يدوي",
+      "auto": "تلقائي",
+      "deadRound": "ميت (جولة {round})",
+      "actionsComingSoon": "عرض الإجراءات والتصويتات قريباً.",
+      "actionDescription": {
+        "sheikh": "حقق مع",
+        "girl": "حمي",
+        "boy": "انتقم من"
+      }
+    },
+    "advancePhase": "المرحلة التالية",
+    "advancePhaseLabel": {
+      "discussion": "إنهاء النقاش",
+      "publicVoting": "إنهاء التصويت",
+      "abilityPhase": "إنهاء المرحلة الليلية",
+      "mafiaVoting": "إنهاء تصويت المافيا",
+      "resolution": "بدء الجولة التالية",
+      "cardDistribution": "بدء اللعبة",
+      "roleReveal": "بدء النقاش",
+      "endCheck": "متابعة",
+      "default": "المرحلة التالية",
+      "finished": "متابعة"
+    },
+    "skipTimer": "تخطي المؤقت",
+    "advancePhaseConfirm": "الانتقال للمرحلة التالية؟ قد لا يكون اللاعبون قد أكملوا إجراءاتهم.",
+    "roundSummary": {
+      "title": "ملخص الجولة {round}",
+      "loading": "جارٍ تحميل الملخص...",
+      "empty": "لم يحدث شيء في هذه الجولة.",
+      "continue": "متابعة",
+      "sheikhFound": "نتيجة التحقيق الخاصة بك: {faction}",
+      "girlProtected": "قمتِ بحماية لاعب في هذه الجولة."
+    }
+  },
+  "room": {
+    "createRoom": "إنشاء غرفة",
+    "joinRoom": "الانضمام لغرفة",
+    "enterCode": "أدخل رمز الغرفة",
+    "creating": "جارٍ الإنشاء...",
+    "joining": "جارٍ الانضمام...",
+    "orJoinExisting": "أو انضم لغرفة موجودة",
+    "publicRoom": "غرفة عامة",
+    "privateRoom": "غرفة خاصة",
+    "optionalRoomPassword": "كلمة مرور الغرفة (اختياري)",
+    "roomPasswordOptional": "كلمة مرور الغرفة (اختياري)",
+    "activeRooms": "الغرف النشطة",
+    "searchRooms": "ابحث باسم المالك أو رمز الغرفة",
+    "noActiveRooms": "لا توجد غرف نشطة — أنشئ غرفة!",
+    "enterPrivateRoomPassword": "أدخل كلمة مرور الغرفة",
+    "roomCode": "رمز الغرفة",
+    "copyInviteLink": "نسخ رابط الدعوة",
+    "inviteLinkCopied": "تم نسخ رابط الدعوة!",
+    "leaveRoom": "مغادرة الغرفة",
+    "startGame": "بدء اللعبة",
+    "waitingForPlayers": "في انتظار اللاعبين...",
+    "minPlayersRequired": "مطلوب {count} لاعبين على الأقل",
+    "playersCount": "{current}/{max} لاعبين",
+    "settingsTitle": "إعدادات الغرفة",
+    "discussionDuration": "مدة النقاش",
+    "seconds": "{count} ثانية",
+    "maxPlayers": "الحد الأقصى للاعبين",
+    "enabledRoles": "الأدوار المفعّلة",
+    "kickPlayer": "طرد",
+    "kickConfirm": "إزالة {username} من الغرفة؟",
+    "ownerBadge": "المالك",
+    "readOnlySettings": "فقط مالك الغرفة يمكنه تغيير الإعدادات",
+    "settings": {
+      "mafiaCount": "عدد المافيا",
+      "seconds": "{count} ثانية",
+      "mafiaCountAuto": "تلقائي ({count})",
+      "mafiaCountCustom": "مخصص",
+      "mafiaCountHelper": "يجب أن يكون عدد المافيا أقل من المواطنين",
+      "mafiaCountInvalid": "غير صالح: عدد المافيا كبير جداً مقارنة باللاعبين الحاليين",
+      "mafiaCountReset": "تم إعادة تعيين عدد المافيا تلقائياً بسبب تغيّر اللاعبين",
+      "mafiaDisplayAuto": "المافيا: تلقائي ({count})",
+      "publicVotingDuration": "مدة التصويت العام",
+      "abilityPhaseDuration": "مدة مرحلة القدرات",
+      "mafiaVotingDuration": "مدة تصويت المافيا",
+      "unlimited": "غير محدود (تحكم يدوي)",
+      "ownerMode": "وضع المالك",
+      "ownerModePlayer": "لعب (لاعب عادي)",
+      "ownerModePlayerDesc": "تلعب بدور عشوائي مثل الجميع",
+      "ownerModeCoordinator": "تنسيق (رؤية كاملة)",
+      "ownerModeCoordinatorDesc": "شاهد برؤية كاملة وتحكم بتوقيت المراحل",
+      "mafiaDisplayCustom": "المافيا: {count} (مخصص)"
+    },
+    "join": {
+      "gameStarted": "هذه اللعبة بدأت بالفعل",
+      "roomFull": "هذه الغرفة ممتلئة",
+      "notFound": "الغرفة غير موجودة",
+      "passwordRequired": "هذه الغرفة تتطلب كلمة مرور"
+    },
+    "memeLevel": {
+      "title": "مستوى المزاح",
+      "normal": "عادي",
+      "normalDesc": "فقط الحقائق",
+      "fun": "مرح",
+      "funDesc": "فكاهة خفيفة",
+      "chaos": "فوضى",
+      "chaosDesc": "وضع الميم الكامل"
+    }
+  },
+  "roleReveal": {
+    "yourRole": "دورك",
+    "tapToReveal": "اضغط لكشف دورك",
+    "mafiaTeammates": "زملاؤك",
+    "ready": "أنا جاهز",
+    "waitingForOthers": "في انتظار الآخرين...",
+    "abilityDescription": {
+      "mafia": "صوّت كل ليلة لإقصاء مواطن.",
+      "citizen": "ناقش وصوّت للعثور على المافيا.",
+      "sheikh": "احمِ لاعبًا واحدًا كل ليلة من الإقصاء.",
+      "girl": "تحقق من لاعب واحد كل ليلة لمعرفة انتمائه.",
+      "boy": "اختر لاعبًا — إذا كان مافيا يموت كلاكما. وإلا تموت أنت فقط."
+    }
+  },
+  "discussion": {
+    "title": "مرحلة النقاش",
+    "subtitle": "ناقش مع اللاعبين الآخرين من قد يكون المافيا",
+    "timeRemaining": "الوقت المتبقي",
+    "endEarly": "إنهاء النقاش مبكرًا",
+    "endEarlyConfirm": "إنهاء مرحلة النقاش الآن؟",
+    "deadSpectating": "تم إقصاؤك — مشاهدة"
+  },
+  "voting": {
+    "title": "التصويت العلني",
+    "subtitle": "صوّت لإقصاء مشتبه به",
+    "selectTarget": "اختر لاعبًا للتصويت ضده",
+    "skipVote": "تخطي التصويت",
+    "changeVote": "تغيير التصويت",
+    "yourVote": "تصويتك",
+    "votesFor": "{count} صوت/أصوات",
+    "noVotesYet": "لا أصوات بعد",
+    "voted": "صوّت",
+    "notVoted": "لم يصوّت",
+    "confirmResults": "تأكيد النتائج",
+    "allVoted": "جميع اللاعبين صوّتوا",
+    "waitingForVotes": "{voted}/{total} صوّتوا",
+    "runoffBanner": "تصويت إعادة الحسم (الجولة {round}) — اختر من بين المتعادلين",
+    "resultTitle": "نتيجة التصويت",
+    "eliminated": "تم إقصاء {username}!",
+    "noElimination": "لم يتم إقصاء أحد",
+    "tieResult": "تعادل — لا إقصاء",
+    "deadCannotVote": "اللاعبون الميتون لا يمكنهم التصويت",
+    "votesAgainstYou": "الأصوات ضدك: {count}",
+    "noVotesAgainstYou": "لا أحد يصوّت ضدك الآن"
+  },
+  "ability": {
+    "waiting": {
+      "title": "المرحلة الليلية — تنفيذ القدرات",
+      "subtitle": "الأدوار الخاصة تنفّذ قدراتها الآن. يرجى الانتظار."
+    },
+    "sheikh": {
+      "title": "قدرة الشيخ",
+      "selectTarget": "اختر لاعبًا للتحقق منه",
+      "alreadyUsed": "لقد استخدمت قدرتك في هذه الجولة",
+      "investigate": "تحقق"
+    },
+    "girl": {
+      "title": "قدرة الفتاة",
+      "selectTarget": "اختر لاعبًا لحمايته",
+      "alreadyUsed": "لقد استخدمت قدرتك في هذه الجولة",
+      "protect": "حماية",
+      "confirmed": "تم إرسال الحماية",
+      "confirmedWithName": "تم إرسال الحماية إلى {name}"
+    },
+    "result": {
+      "mafia": "مافيا",
+      "citizens": "مواطن",
+      "reveal": "نتيجة التحقق: {faction}"
+    },
+    "history": {
+      "title": "سجل التحققات",
+      "empty": "لا توجد تحققات بعد",
+      "round": "الجولة {round}"
+    },
+    "logs": {
+      "investigationTitle": "سجل التحقيق",
+      "protectionTitle": "سجل الحماية",
+      "show": "إظهار",
+      "hide": "إخفاء",
+      "loading": "جارٍ تحميل السجل...",
+      "empty": "لا يوجد سجل بعد",
+      "round": "الجولة {round}",
+      "successful": "نجحت",
+      "notUsed": "غير مستخدمة"
+    },
+    "transition": "انتهى الليل... الانتقال إلى تصويت المافيا"
+  },
+  "mafiaVoting": {
+    "title": "تصويت المافيا",
+    "subtitle": "اختاروا هدفًا واحدًا معًا",
+    "tapToVote": "اضغط للتصويت",
+    "yourVote": "تصويتك: {name}",
+    "noVoteYet": "لم تصوّت بعد",
+    "confirm": "تأكيد",
+    "secrecyHint": "حافظوا على سرية هذا القرار حتى الصباح.",
+    "waiting": {
+      "title": "المافيا تقرر الآن...",
+      "subtitle": "يرجى الانتظار حتى تنتهي حركة الليل."
+    }
+  },
+  "resolution": {
+    "title": "حسم الجولة",
+    "subtitle": "تطبيق نتائج هذه الجولة",
+    "resultsTitle": "نتائج الإقصاء",
+    "eliminated": "تم إقصاء {name}",
+    "boyRevengeEliminated": "تم إقصاء {name} أيضًا بقدرة انتقام الولد",
+    "noElimination": "لم يتم إقصاء أحد في هذه الجولة",
+    "transition": "جارٍ التحضير للمرحلة التالية...",
+    "cause": {
+      "publicVote": "تصويت علني",
+      "mafiaVote": "تصويت المافيا",
+      "unknown": "سبب غير معروف"
+    },
+    "boyPrompt": {
+      "title": "انتقام الولد",
+      "subtitle": "تم إقصاؤك. اختر لاعبًا لإقصائه قبل انتهاء الوقت.",
+      "confirm": "تنفيذ الانتقام",
+      "waiting": "في انتظار قرار انتقام الولد..."
+    }
+  },
+  "gameOver": {
+    "title": "انتهت اللعبة",
+    "winner": "الفائز: {faction}",
+    "unknownWinner": "الفائز غير متاح",
+    "mafia": "المافيا",
+    "citizens": "المواطنون",
+    "personalTitle": "نتيجتك",
+    "personalSummary": "كان دورك {role} — فريقك {result}",
+    "resultWin": "فاز",
+    "resultLose": "خسر",
+    "rolesTitle": "الأدوار والحالة",
+    "role": "الدور",
+    "status": "الحالة",
+    "roleHidden": "مخفي",
+    "revealPending": "كشف جميع الأدوار غير متاح بعد من بيانات حالة اللعبة الحالية.",
+    "playAgain": "العب مرة أخرى",
+    "leave": "مغادرة",
+    "waitingOwner": "في انتظار مالك الغرفة لبدء لعبة جديدة"
+  },
+  "graveyard": {
+    "title": "المقبرة"
+  },
+  "phases": {
+    "lobby": "الردهة",
+    "cardDistribution": "توزيع البطاقات",
+    "roleReveal": "كشف الأدوار",
+    "discussion": "النقاش",
+    "publicVoting": "التصويت العلني",
+    "abilityPhase": "مرحلة القدرات",
+    "mafiaVoting": "تصويت المافيا",
+    "resolution": "الحسم",
+    "endCheck": "فحص النهاية",
+    "finished": "انتهت",
+    "endgame": "نهاية اللعبة"
+  },
+  "roles": {
+    "citizen": "مواطن",
+    "mafia": "مافيا",
+    "sheikh": "شيخ",
+    "girl": "فتاة",
+    "boy": "ولد",
+    "doctor": "طبيب",
+    "detective": "محقق",
+    "moderator": "المنظّم"
+  },
+  "events": {
+    "timeline": {
+      "title": "سجل اللعبة",
+      "empty": "لا أحداث بعد — اللعبة ما زالت في بدايتها!",
+      "round": "الجولة {round}"
+    },
+    "VOTE_ELIMINATION": {
+      "normal": {
+        "1": "تم إقصاء {player} بالتصويت.",
+        "2": "صوّتت القرية. {player} خارج اللعبة."
+      },
+      "fun": {
+        "1": "🗳️ الديمقراطية ضربت من جديد. {player} لم ينجُ من الصندوق.",
+        "2": "📢 الشعب قال كلمته — {player} غادر الدردشة.",
+        "3": "🪦 وداعًا {player}. تم التصويت ضده."
+      },
+      "chaos": {
+        "1": "🗳️💀 {player} تعرّض لعاصفة تصويت.",
+        "2": "👋 حاول {player} يختفي بين الناس… لكن ما مشت.",
+        "3": "🚨 تم إخراج {player} بشكل ديمقراطي وفوضوي."
+      }
+    },
+    "MAFIA_ELIMINATION": {
+      "normal": {
+        "1": "تحت جنح الليل، تم إقصاء {player}.",
+        "2": "تقرير الصباح: {player} لم ينجُ من الليل."
+      },
+      "fun": {
+        "1": "🌙 المافيا أنهت المهمة و{player} خرج من اللعبة.",
+        "2": "🕵️ تحديث نوبة الليل: {player} كان الهدف.",
+        "3": "🖤 المافيا تحرّكت — {player} لم يعد موجودًا."
+      },
+      "chaos": {
+        "1": "🌚 حدث ليلي فوضوي: اختفى {player} من المشهد.",
+        "2": "🗡️ إنذار مع الفجر. تم إقصاء {player}.",
+        "3": "💥 المهمة الليلية اكتملت: {player} خارج اللعبة."
+      }
+    },
+    "MAFIA_FAILED_ELIMINATION": {
+      "normal": {
+        "1": "حاولت المافيا تنفيذ إقصاء، لكن الهدف كان محميًا.",
+        "2": "وقع هجوم ليلي، لكن الهدف نجا."
+      },
+      "fun": {
+        "1": "🛡️ المافيا حاولت… لكن الهدف ما زال معنا.",
+        "2": "✨ درع القصة اشتغل. شخص ما نجا هذه الليلة.",
+        "3": "😮 خطة المافيا كانت جاهزة… والليلة كان لها رأي آخر."
+      },
+      "chaos": {
+        "1": "🌀 فوضى ليلية: تم إيقاف محاولة الإقصاء.",
+        "2": "🚫 المافيا توقفت عند الخطوة الأخيرة.",
+        "3": "⚡ انعطافة مفاجئة: شخص ما تفادى الإقصاء."
+      }
+    },
+    "SHEIKH_INVESTIGATION_CITIZEN": {
+      "normal": {
+        "1": "أكمل الشيخ تحقيقًا.",
+        "2": "تم إجراء تحقيق."
+      },
+      "fun": {
+        "1": "🔍 الشيخ فعّل وضع المحقق.",
+        "2": "🧠 تم تحديث ملاحظات التحقيق: شخص ما تحت الفحص.",
+        "3": "📜 ليلة هادئة… أدلة أكثر. اكتمل التحقيق."
+      },
+      "chaos": {
+        "1": "🕯️ مؤشر الشك ارتفع. حدث تحقيق.",
+        "2": "🧩 شخص ما تم التجسس عليه.",
+        "3": "⚖️ حركة استخبارات ليلية: شخص ما تحت المراجعة."
+      }
+    },
+    "SHEIKH_INVESTIGATION_MAFIA": {
+      "normal": {
+        "1": "أكمل الشيخ تحقيقًا.",
+        "2": "تم إجراء تحقيق."
+      },
+      "fun": {
+        "1": "🔍 الشيخ فعّل وضع المحقق.",
+        "2": "🧠 تم تحديث ملاحظات التحقيق: شخص ما تحت الفحص.",
+        "3": "📜 ليلة هادئة… أدلة أكثر. اكتمل التحقيق."
+      },
+      "chaos": {
+        "1": "🕯️ مؤشر الشك ارتفع. حدث تحقيق.",
+        "2": "🧩 شخص ما تم التجسس عليه.",
+        "3": "⚖️ حركة استخبارات ليلية: شخص ما تحت المراجعة."
+      }
+    },
+    "SHEIKH_INVESTIGATION": {
+      "normal": {
+        "1": "أكمل الشيخ تحقيقًا.",
+        "2": "تم إجراء تحقيق."
+      },
+      "fun": {
+        "1": "🔍 الشيخ فعّل وضع المحقق.",
+        "2": "🧠 تم تحديث ملاحظات التحقيق: شخص ما تحت الفحص.",
+        "3": "📜 ليلة هادئة… أدلة أكثر. اكتمل التحقيق."
+      },
+      "chaos": {
+        "1": "🕯️ مؤشر الشك ارتفع. حدث تحقيق.",
+        "2": "🧩 شخص ما تم التجسس عليه.",
+        "3": "⚖️ حركة استخبارات ليلية: شخص ما تحت المراجعة."
+      }
+    },
+    "ROUND_END": {
+      "normal": {
+        "1": "انتهت الجولة {round}.",
+        "2": "ختام الجولة {round}."
+      },
+      "fun": {
+        "1": "⏳ الجولة {round} اتقفلت رسميًا.",
+        "2": "📘 انتهت الجولة {round}… والفصل الجاي قادم.",
+        "3": "🎬 كات! انتهت الجولة {round}."
+      },
+      "chaos": {
+        "1": "🌪️ الجولة {round} أصبحت من الماضي.",
+        "2": "🚨 تم إغلاق الجولة {round}. استعدوا للجولة القادمة.",
+        "3": "🔥 أسدل الستار على الجولة {round}."
+      }
+    },
+    "VOTE_TIE": {
+      "normal": {
+        "1": "انتهى التصويت العلني بتعادل بين: {players}.",
+        "2": "تم تسجيل تعادل في التصويت: {players}."
+      },
+      "fun": {
+        "1": "🤝 تعادل كامل! ولا أحد تراجع: {players}.",
+        "2": "🎭 القرية انقسمت بالتساوي: {players}.",
+        "3": "🪙 حالة جمود تام. المتعادلون: {players}."
+      },
+      "chaos": {
+        "1": "⚔️ تصادم أصوات! تعادل بين {players}.",
+        "2": "🧨 بطاقات التصويت انفجرت بتعادل: {players}.",
+        "3": "📛 وضع الجمود مفعّل. لا أحد يتحرك: {players}."
+      }
+    },
+    "MAFIA_VOTE_TIE_RANDOM": {
+      "normal": {
+        "1": "تعادل تصويت المافيا؛ الاختيار العشوائي وقع على {player}.",
+        "2": "كسر التعادل عشوائيًا واختار {player}."
+      },
+      "fun": {
+        "1": "🎲 تعادل في تصويت المافيا. الحظ اختار {player}.",
+        "2": "🕹️ عجلة كسر التعادل توقفت عند {player}.",
+        "3": "📉 أصوات متساوية، مصير عشوائي: {player}."
+      },
+      "chaos": {
+        "1": "🎰 فوضى تعادل كاملة. الاختيار العشوائي ثبت على {player}.",
+        "2": "⚡ يانصيب الليل اختار (للأسف): {player}.",
+        "3": "🧪 تم تفعيل بروتوكول كسر التعادل. المختار: {player}."
+      }
+    },
+    "GIRL_PROTECTION": {
+      "summary": "🛡️ قمتِ بحماية لاعب في هذه الجولة."
+    },
+    "OWNER_PROMOTED_COORDINATOR": {
+      "normal": "تم إقصاء المضيف وتمت ترقيته إلى منسق.",
+      "fun": "🎛️ تم إقصاء المضيف وفتح صلاحيات المنسق.",
+      "chaos": "⚡ انعطافة مفاجئة: المضيف المُقصى أصبح المنسق الآن."
+    }
+  },
+  "errors": {
+    "sessionExpired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مجددًا.",
+    "cookiesBlocked": "تعذّر إكمال تسجيل الدخول لأن ملفات تعريف الارتباط الخاصة بالمصادقة محجوبة. فعّل الكوكيز أو استخدم HTTPS.",
+    "mobileCookieHint": "إذا كنت على الهاتف، افتح رابط HTTPS واسمح بملفات تعريف الارتباط. بعض متصفحات التطبيقات تحجب كوكيز المصادقة على HTTP.",
+    "network": "خطأ في الشبكة. حاول مرة أخرى.",
+    "unknown": "حدث خطأ ما.",
+    "roomNotFound": "الغرفة غير موجودة.",
+    "roomFull": "الغرفة ممتلئة.",
+    "gameAlreadyStarted": "اللعبة بدأت بالفعل."
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "profile": {
+      "title": "الملف الشخصي",
+      "updateDisplayName": "تحديث الاسم المعروض",
+      "avatar": "الصورة الرمزية",
+      "changeAvatar": "تغيير الصورة",
+      "uploading": "جارٍ الرفع...",
+      "maxSize": "الحد الأقصى 5 ميجابايت"
+    },
+    "security": {
+      "title": "الأمان",
+      "changePassword": "تغيير كلمة المرور",
+      "currentPassword": "كلمة المرور الحالية",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+      "passwordHelp": "أدخل أي كلمة مرور"
+    },
+    "preferences": {
+      "title": "التفضيلات",
+      "music": "الموسيقى الخلفية",
+      "musicEnabled": "مفعّل",
+      "musicDisabled": "معطّل",
+      "theme": "لون السمة",
+      "themePresets": "ألوان مُعدّة",
+      "themeCustom": "مخصص",
+      "themeReset": "إعادة تعيين إلى الافتراضي",
+      "themePreview": "معاينة",
+      "colors": {
+        "purple": "أرجواني ملكي",
+        "red": "قرمزي",
+        "blue": "أزرق محيطي",
+        "green": "زمردي",
+        "orange": "غروب",
+        "pink": "وردي",
+        "cyan": "فيروزي",
+        "gold": "ذهبي"
+      }
+    },
+    "saved": "تم حفظ التغييرات",
+    "discardPrompt": "لديك تغييرات غير محفوظة. تجاهل؟",
+    "discard": "تجاهل",
+    "stay": "بقاء",
+    "save": "حفظ",
+    "edit": "تعديل",
+    "audio": "الصوت",
+    "notifications": "الإشعارات",
+    "signOut": "تسجيل الخروج",
+    "initialsV1": "الأحرف الأولى (v1)"
+  },
+  "reactions": {
+    "pickEmoji": "تفاعل",
+    "clear": "مسح"
+  },
+  "chat": {
+    "title": "الدردشة",
+    "send": "إرسال",
+    "placeholder": "...اكتب رسالة",
+    "disabled": "الدردشة معطلة من قبل مالك الغرفة",
+    "muted": "الدردشة مكتومة",
+    "eliminated": "تم إقصاؤك — مشاهدة فقط",
+    "rateLimited": "تمهّل! حاول مرة أخرى بعد لحظة",
+    "empty": "لا رسائل بعد",
+    "unread": "{count} جديد",
+    "enableChat": "تفعيل الدردشة",
+    "muteAll": "كتم الجميع",
+    "channel": {
+      "public": "الدردشة العامة",
+      "mafia": "دردشة المافيا"
+    },
+    "template": {
+      "suspect": "أشك في {player}",
+      "voteFor": "صوّتوا ضد {player}",
+      "trustMe": "ثقوا بي، أنا بريء",
+      "waitNextRound": "لننتظر الجولة القادمة",
+      "followMyLead": "اتبعوا خطتي",
+      "sayNothing": "اصمتوا، لا تكشفوا شيئاً",
+      "mafiaTarget": "استهدفوا {player} الليلة",
+      "mafiaAvoid": "لا تستهدفوا {player}",
+      "mafiaBlend": "تصرفوا بشكل طبيعي",
+      "mafiaAgree": "موافق"
+    },
+    "anonymous": {
+      "alias": "مافيا",
+      "sendAs": "أرسل كـ",
+      "sendAsYou": "أنت",
+      "sendAsMafia": "مافيا",
+      "active": "الإرسال كمافيا",
+      "notAllowed": "فقط أعضاء المافيا يمكنهم إرسال رسائل مجهولة"
+    },
+    "voice": {
+      "ya_patl": "يا باطل!",
+      "7hl_3ne": "حل عني",
+      "lh_lh_lh": "له له له",
+      "lk_mbsoot": "لك مبسووووووط",
+      "lk_3la_meen": "لك على مين؟",
+      "laaa": "لاااا",
+      "picker": {
+        "title": "الرسائل الصوتية",
+        "preview": "معاينة",
+        "send": "إرسال"
+      },
+      "fallback": "رسالة صوتية",
+      "autoplayBlocked": "انقر في أي مكان لتفعيل الصوت"
+    }
+  },
+  "mobile": {
+    "createGame": "إنشاء لعبة",
+    "joinGame": "الانضمام للعبة",
+    "online": "عبر الإنترنت",
+    "lan": "شبكة محلية",
+    "local": "محلي",
+    "enterRoomCode": "أدخل رمز الغرفة",
+    "voiceChat": "الدردشة الصوتية",
+    "mutedByHost": "مكتوم من قبل المضيف"
+  },
+  "join": {
+    "title": "انضمام لغرفة",
+    "enterCode": "أدخل رمز الغرفة",
+    "askHost": "اطلب من المضيف الرمز المكوّن من 6 أحرف",
+    "codePlaceholder": "ABC123",
+    "invalidCode": "يرجى إدخال رمز غرفة مكوّن من 6 أحرف.",
+    "browsePublic": "تصفّح الغرف العامة",
+    "comingSoon": "قريباً",
+    "players": "لاعبين",
+    "by": "بواسطة {{name}}",
+    "roomNotFound": "الغرفة غير موجودة.",
+    "roomFull": "الغرفة ممتلئة.",
+    "joinButton": "انضمام للغرفة"
+  },
+  "lobby": {
+    "roomCode": "رمز الغرفة",
+    "tapToCopy": "انقر للنسخ والمشاركة",
+    "copied": "تم النسخ!",
+    "copiedMessage": "تم نسخ رمز الغرفة {{code}}.",
+    "playersCount": "اللاعبون ({{count}})",
+    "roomSettings": "إعدادات الغرفة",
+    "discussionTime": "وقت النقاش",
+    "seconds": "ث",
+    "maxPlayers": "أقصى عدد لاعبين",
+    "enabledRoles": "الأدوار المفعّلة",
+    "needMore": "تحتاج {{count}} لاعبين إضافيين",
+    "leaveRoom": "مغادرة الغرفة",
+    "leaveConfirm": "هل أنت متأكد من المغادرة؟",
+    "startGame": "بدء اللعبة",
+    "kickPlayer": "إزالة"
+  },
+  "localSetup": {
+    "title": "لعبة محلية",
+    "subtitle": "مرّر الهاتف للعب",
+    "players": "اللاعبون",
+    "playerNames": "أسماء اللاعبين",
+    "playerN": "لاعب {{n}}",
+    "roles": "الأدوار",
+    "sheikhDesc": "يحقق مع لاعب كل ليلة",
+    "girlDesc": "تحمي لاعباً كل ليلة",
+    "boyDesc": "يأخذ لاعباً أخيراً عند إقصائه",
+    "discussionTime": "وقت النقاش",
+    "startGame": "بدء اللعبة",
+    "fillNames": "أدخل جميع أسماء اللاعبين للبدء"
+  },
+  "lan": {
+    "title": "لعبة شبكة محلية",
+    "subtitle": "العب على نفس شبكة الواي فاي",
+    "yourName": "اسمك",
+    "enterName": "أدخل اسمك المعروض",
+    "hosting": "استضافة",
+    "stop": "إيقاف",
+    "roomCode": "رمز الغرفة",
+    "playersConnected": "{{count}} لاعب متصل",
+    "needMore": "تحتاج {{count}} إضافي",
+    "hostGame": "استضافة لعبة",
+    "nearbyGames": "ألعاب قريبة",
+    "nearbyGamesCount": "ألعاب قريبة ({{count}})",
+    "noGames": "لا توجد ألعاب على هذه الشبكة",
+    "discoveryHint": "الاكتشاف يتطلب react-native-zeroconf (غير متوفر في Expo Go)",
+    "joinManually": "انضمام يدوي",
+    "addressPlaceholder": "192.168.1.5  أو  192.168.1.5:7890",
+    "scanQR": "مسح رمز QR",
+    "experimental": "تجريبي — شبكة LAN غير مفعّلة بعد",
+    "join": "انضمام",
+    "comingSoon": "قريباً",
+    "qrHint": "مسح رمز QR يتطلب وحدة الكاميرا الأصلية.",
+    "cameraPermission": "الوصول للكاميرا مطلوب لمسح رموز QR",
+    "grantPermission": "منح الإذن",
+    "qrScannedHint": "تم مسح رمز الغرفة {{code}}. أدخل عنوان IP المضيف للانضمام."
+  },
+  "modes": {
+    "online": "أونلاين",
+    "onlineDesc": "العب مع أصدقائك في أي مكان عبر الإنترنت",
+    "lan": "شبكة محلية",
+    "lanDesc": "على نفس شبكة الواي فاي",
+    "local": "محلي",
+    "localDesc": "مرّر الهاتف على جهاز واحد",
+    "chooseMode": "اختر وضع اللعب"
+  }
+}

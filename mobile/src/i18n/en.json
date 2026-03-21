@@ -1,0 +1,733 @@
+{
+  "common": {
+    "language": "Language",
+    "english": "English",
+    "arabic": "Arabic",
+    "home": "Home",
+    "lobby": "Lobby",
+    "profile": "Profile",
+    "or": "OR",
+    "loading": "Loading...",
+    "pleaseWait": "Please wait...",
+    "userAvatar": "User avatar",
+    "userAvatarFor": "{username} avatar",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "skipToContent": "Skip to content",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "back": "Back",
+    "close": "Close",
+    "you": "You",
+    "owner": "Owner",
+    "spectating": "Spectating",
+    "dead": "Dead",
+    "alive": "Alive",
+    "round": "Round {number}",
+    "players": "Players",
+    "settings": "Settings",
+    "error": "Error",
+    "networkError": "Network error. Please try again."
+  },
+  "home": {
+    "title": "Mafia Game",
+    "trustNoOne": "Trust No One",
+    "onlinePlayers": "Players Online",
+    "description": "Authentication is required to access gameplay features.",
+    "goToGame": "Go to Game",
+    "completeProfile": "Complete Profile",
+    "signInOrSignUp": "Sign In / Sign Up",
+    "subtitle": "The Party Game"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "welcome": "Welcome",
+    "continue": "Continue",
+    "noGuestAccess": "No guest access is allowed.",
+    "email": "Email",
+    "username": "Username",
+    "password": "Password",
+    "authenticationFailed": "Authentication failed.",
+    "googleSignInFailed": "Google sign in failed.",
+    "title": "MAFIA",
+    "subtitle": "Sign in to play",
+    "usernameRequired": "Username and password are required.",
+    "notWired": "Auth not yet wired.",
+    "invalidCredentials": "Invalid username or password.",
+    "signUpSuccess": "Account created!",
+    "usernameRules": "3-24 characters, letters, numbers, underscores"
+  },
+  "join": {
+    "title": "Join Room",
+    "enterCode": "Enter Room Code",
+    "askHost": "Ask the host for the 6-character code",
+    "codePlaceholder": "ABC123",
+    "invalidCode": "Please enter a 6-character room code.",
+    "browsePublic": "Browse Public Rooms",
+    "comingSoon": "Coming soon",
+    "players": "players",
+    "by": "by {{name}}",
+    "roomNotFound": "Room not found.",
+    "roomFull": "Room is full.",
+    "joinButton": "Join Room"
+  },
+  "lobby": {
+    "roomCode": "Room Code",
+    "tapToCopy": "Tap to copy and share",
+    "copied": "Copied!",
+    "copiedMessage": "Room code {{code}} copied to clipboard.",
+    "playersCount": "Players ({{count}})",
+    "roomSettings": "Room Settings",
+    "discussionTime": "Discussion Time",
+    "seconds": "s",
+    "maxPlayers": "Max Players",
+    "enabledRoles": "Enabled Roles",
+    "needMore": "Need {{count}} more player(s)",
+    "leaveRoom": "Leave Room",
+    "leaveConfirm": "Are you sure you want to leave?",
+    "startGame": "Start Game",
+    "kickPlayer": "Remove"
+  },
+  "localSetup": {
+    "title": "Local Game",
+    "subtitle": "Pass the phone to play",
+    "players": "Players",
+    "playerNames": "Player Names",
+    "playerN": "Player {{n}}",
+    "roles": "Roles",
+    "sheikhDesc": "Investigates a player each night",
+    "girlDesc": "Protects a player each night",
+    "boyDesc": "Takes one last player when eliminated",
+    "discussionTime": "Discussion Time",
+    "startGame": "Start Game",
+    "fillNames": "Fill in all player names to start"
+  },
+  "lan": {
+    "title": "LAN Game",
+    "subtitle": "Play on the same Wi-Fi network",
+    "yourName": "Your Name",
+    "enterName": "Enter your display name",
+    "hosting": "Hosting",
+    "stop": "Stop",
+    "roomCode": "Room Code",
+    "playersConnected": "{{count}} player(s) connected",
+    "needMore": "Need {{count}} more",
+    "hostGame": "Host a Game",
+    "nearbyGames": "Nearby Games",
+    "nearbyGamesCount": "Nearby Games ({{count}})",
+    "noGames": "No games found on this network",
+    "discoveryHint": "Discovery requires react-native-zeroconf (not available in Expo Go)",
+    "joinManually": "Join Manually",
+    "addressPlaceholder": "192.168.1.5  or  192.168.1.5:7890",
+    "scanQR": "Scan QR Code",
+    "experimental": "Experimental — LAN networking not yet implemented",
+    "join": "Join",
+    "comingSoon": "Coming Soon",
+    "qrHint": "QR code scanning requires a camera native module.",
+    "cameraPermission": "Camera access is needed to scan QR codes",
+    "grantPermission": "Grant Permission",
+    "qrScannedHint": "Room code {{code}} scanned. Enter the host IP address to join."
+  },
+  "modes": {
+    "online": "Online",
+    "onlineDesc": "Play with friends anywhere via the internet",
+    "lan": "LAN",
+    "lanDesc": "Play on the same Wi-Fi network",
+    "local": "Local",
+    "localDesc": "Pass-and-play on a single device",
+    "chooseMode": "Choose Mode"
+  },
+  "onboarding": {
+    "title": "Complete your profile",
+    "description": "Choose a unique display name and optional avatar.",
+    "username": "Username",
+    "displayName": "Display Name",
+    "saving": "Saving...",
+    "saveProfile": "Save Profile",
+    "avatarUploadFailed": "Avatar upload failed.",
+    "profileSetupFailed": "Profile setup failed."
+  },
+  "game": {
+    "loadingSession": "Loading your session...",
+    "lobbyTitle": "Game Lobby",
+    "fallbackPlayer": "Player",
+    "noEmail": "No email",
+    "logout": "Log out",
+    "currentTime": "Current time: {value}",
+    "timer": {
+      "manualControl": "Manual Control",
+      "waitingForHost": "Waiting for host to advance"
+    },
+    "coordinator": {
+      "title": "Coordinator View",
+      "hostCoordinating": "Host is coordinating this game",
+      "cannotAct": "Coordinators cannot take actions",
+      "promoted": "You've been eliminated! As the host, you now have coordinator access.",
+      "eliminatedBadge": "Eliminated (Coordinator)",
+      "readOnlyChat": "Read-only — Coordinators cannot send messages",
+      "playersTab": "Players",
+      "activityTab": "Activity",
+      "chatTab": "Chat",
+      "activityLog": "Activity Log",
+      "votesRound": "Votes (Round {round})",
+      "publicVotes": "Public Votes",
+      "mafiaVotes": "Mafia Votes",
+      "noVotesYet": "No votes yet",
+      "skip": "Skip",
+      "actionsRound": "Actions (Round {round})",
+      "noActions": "No actions taken yet",
+      "targeted": "targeted",
+      "unknown": "Unknown",
+      "manual": "Manual",
+      "auto": "Auto",
+      "deadRound": "Dead (Rd {round})",
+      "actionsComingSoon": "Actions & Votes visualization coming soon.",
+      "actionDescription": {
+        "sheikh": "investigated",
+        "girl": "protected",
+        "boy": "used revenge on"
+      }
+    },
+    "advancePhase": "Next Phase",
+    "advancePhaseLabel": {
+      "discussion": "End Discussion",
+      "publicVoting": "Finish Voting",
+      "abilityPhase": "Finish Night Phase",
+      "mafiaVoting": "Finish Mafia Vote",
+      "resolution": "Start Next Round",
+      "cardDistribution": "Start Game",
+      "roleReveal": "Start Discussion",
+      "endCheck": "Continue",
+      "default": "Next Phase",
+      "finished": "Continue"
+    },
+    "skipTimer": "Skip Timer",
+    "advancePhaseConfirm": "Advance to next phase? Players may not have completed their actions.",
+    "roundSummary": {
+      "title": "Round {round} Summary",
+      "loading": "Loading summary...",
+      "empty": "Nothing happened this round.",
+      "continue": "Continue",
+      "sheikhFound": "Your investigation result: {faction}",
+      "girlProtected": "You protected a player this round."
+    }
+  },
+  "room": {
+    "createRoom": "Create Room",
+    "joinRoom": "Join Room",
+    "enterCode": "Enter room code",
+    "creating": "Creating...",
+    "joining": "Joining...",
+    "orJoinExisting": "Or join an existing room",
+    "publicRoom": "Public Room",
+    "privateRoom": "Private Room",
+    "optionalRoomPassword": "Optional room password",
+    "roomPasswordOptional": "Room password (optional)",
+    "activeRooms": "Active Rooms",
+    "searchRooms": "Search by owner or code",
+    "noActiveRooms": "No active rooms — create one!",
+    "enterPrivateRoomPassword": "Enter room password",
+    "roomCode": "Room Code",
+    "copyInviteLink": "Copy Invite Link",
+    "inviteLinkCopied": "Invite link copied!",
+    "leaveRoom": "Leave Room",
+    "startGame": "Start Game",
+    "waitingForPlayers": "Waiting for players...",
+    "minPlayersRequired": "At least {count} players required",
+    "playersCount": "{current}/{max} players",
+    "settingsTitle": "Room Settings",
+    "discussionDuration": "Discussion Duration",
+    "seconds": "{count}s",
+    "maxPlayers": "Max Players",
+    "enabledRoles": "Enabled Roles",
+    "kickPlayer": "Kick",
+    "kickConfirm": "Remove {username} from the room?",
+    "ownerBadge": "Owner",
+    "readOnlySettings": "Only the room owner can change settings",
+    "settings": {
+      "seconds": "{count} seconds",
+      "mafiaCount": "Number of Mafia",
+      "mafiaCountAuto": "Auto ({count})",
+      "mafiaCountCustom": "Custom",
+      "mafiaCountHelper": "Mafia must be fewer than citizens",
+      "mafiaCountInvalid": "Invalid: too many mafia for current players",
+      "mafiaCountReset": "Mafia count reset to auto due to player changes",
+      "mafiaDisplayAuto": "Mafia: Auto ({count})",
+      "publicVotingDuration": "Public Voting Duration",
+      "abilityPhaseDuration": "Ability Phase Duration",
+      "mafiaVotingDuration": "Mafia Voting Duration",
+      "unlimited": "Unlimited (Manual Control)",
+      "ownerMode": "Owner Mode",
+      "ownerModePlayer": "Play (Normal Player)",
+      "ownerModePlayerDesc": "You play with a random role like everyone else",
+      "ownerModeCoordinator": "Coordinate (Full Visibility)",
+      "ownerModeCoordinatorDesc": "Watch with full visibility and control phase timing",
+      "mafiaDisplayCustom": "Mafia: {count} (custom)"
+    },
+    "join": {
+      "gameStarted": "This game has already started",
+      "roomFull": "This room is full",
+      "notFound": "Room not found",
+      "passwordRequired": "This room requires a password"
+    },
+    "memeLevel": {
+      "title": "Meme Level",
+      "normal": "Normal",
+      "normalDesc": "Just the facts",
+      "fun": "Fun",
+      "funDesc": "Light humor",
+      "chaos": "Chaos",
+      "chaosDesc": "Full meme mode"
+    }
+  },
+  "roleReveal": {
+    "yourRole": "Your Role",
+    "tapToReveal": "Tap to reveal your role",
+    "mafiaTeammates": "Your Teammates",
+    "ready": "I'm Ready",
+    "waitingForOthers": "Waiting for others...",
+    "abilityDescription": {
+      "mafia": "Vote each night to eliminate a citizen.",
+      "citizen": "Discuss and vote to find the mafia.",
+      "sheikh": "Protect one player each night from elimination.",
+      "girl": "Investigate one player each night to learn their alignment.",
+      "boy": "Choose one player — if they are mafia, both die. If not, only you die."
+    }
+  },
+  "discussion": {
+    "title": "Discussion Phase",
+    "subtitle": "Discuss with other players who might be the mafia",
+    "timeRemaining": "Time remaining",
+    "endEarly": "End Discussion Early",
+    "endEarlyConfirm": "End the discussion phase now?",
+    "deadSpectating": "You are eliminated — Spectating"
+  },
+  "voting": {
+    "title": "Public Voting",
+    "subtitle": "Vote to eliminate a suspect",
+    "selectTarget": "Select a player to vote for",
+    "skipVote": "Skip Vote",
+    "changeVote": "Change Vote",
+    "yourVote": "Your vote",
+    "votesFor": "{count} vote(s)",
+    "noVotesYet": "No votes yet",
+    "voted": "Voted",
+    "notVoted": "Not voted",
+    "confirmResults": "Confirm Results",
+    "allVoted": "All players have voted",
+    "waitingForVotes": "{voted}/{total} voted",
+    "runoffBanner": "Runoff vote (round {round}) — choose among tied players",
+    "resultTitle": "Voting Result",
+    "eliminated": "{username} has been eliminated!",
+    "noElimination": "No one was eliminated",
+    "tieResult": "It's a tie — no elimination",
+    "deadCannotVote": "Dead players cannot vote",
+    "votesAgainstYou": "Votes against you: {count}",
+    "noVotesAgainstYou": "No one is voting for you right now"
+  },
+  "ability": {
+    "waiting": {
+      "title": "Night phase — abilities in progress",
+      "subtitle": "Special roles are taking their actions. Please wait."
+    },
+    "sheikh": {
+      "title": "Sheikh Ability",
+      "selectTarget": "Choose a player to investigate",
+      "alreadyUsed": "You already used your ability this round",
+      "investigate": "Investigate"
+    },
+    "girl": {
+      "title": "Girl Ability",
+      "selectTarget": "Choose a player to protect",
+      "alreadyUsed": "You already used your ability this round",
+      "protect": "Protect",
+      "confirmed": "Protection submitted",
+      "confirmedWithName": "Protection submitted for {name}"
+    },
+    "result": {
+      "mafia": "Mafia",
+      "citizens": "Citizen",
+      "reveal": "Investigation result: {faction}"
+    },
+    "history": {
+      "title": "Investigation History",
+      "empty": "No investigations yet",
+      "round": "Round {round}"
+    },
+    "logs": {
+      "investigationTitle": "Investigation Log",
+      "protectionTitle": "Protection Log",
+      "show": "Show",
+      "hide": "Hide",
+      "loading": "Loading logs...",
+      "empty": "No logs yet",
+      "round": "Round {round}",
+      "successful": "Successful",
+      "notUsed": "Not used"
+    },
+    "transition": "Night ending... moving to mafia voting"
+  },
+  "mafiaVoting": {
+    "title": "Mafia Voting",
+    "subtitle": "Choose one target together",
+    "tapToVote": "Tap to vote",
+    "yourVote": "Your vote: {name}",
+    "noVoteYet": "You haven't voted yet",
+    "confirm": "Confirm",
+    "secrecyHint": "Keep this decision private until morning.",
+    "waiting": {
+      "title": "The mafia is deciding...",
+      "subtitle": "Please wait for the night action to finish."
+    }
+  },
+  "resolution": {
+    "title": "Round Resolution",
+    "subtitle": "Applying the outcomes of this round",
+    "resultsTitle": "Elimination Results",
+    "eliminated": "{name} was eliminated",
+    "boyRevengeEliminated": "{name} was also eliminated by Boy's revenge",
+    "noElimination": "No one was eliminated this round",
+    "transition": "Preparing next phase...",
+    "cause": {
+      "publicVote": "Public vote",
+      "mafiaVote": "Mafia vote",
+      "unknown": "Unknown cause"
+    },
+    "boyPrompt": {
+      "title": "Boy Revenge",
+      "subtitle": "You were eliminated. Choose one player to eliminate before time runs out.",
+      "confirm": "Use Revenge",
+      "waiting": "Waiting for Boy revenge decision..."
+    }
+  },
+  "gameOver": {
+    "title": "Game Over",
+    "winner": "Winner: {faction}",
+    "unknownWinner": "Winner not available",
+    "mafia": "Mafia",
+    "citizens": "Citizens",
+    "personalTitle": "Your Result",
+    "personalSummary": "You were {role} — your team {result}",
+    "resultWin": "won",
+    "resultLose": "lost",
+    "rolesTitle": "Roles & Status",
+    "role": "Role",
+    "status": "Status",
+    "roleHidden": "Hidden",
+    "revealPending": "Full role reveal is not available from the current game state payload yet.",
+    "playAgain": "Play Again",
+    "leave": "Leave",
+    "waitingOwner": "Waiting for room owner to start a new game"
+  },
+  "graveyard": {
+    "title": "Graveyard"
+  },
+  "phases": {
+    "lobby": "Lobby",
+    "cardDistribution": "Card Distribution",
+    "roleReveal": "Role Reveal",
+    "discussion": "Discussion",
+    "publicVoting": "Public Voting",
+    "abilityPhase": "Ability Phase",
+    "mafiaVoting": "Mafia Voting",
+    "resolution": "Resolution",
+    "endCheck": "End Check",
+    "finished": "Finished",
+    "endgame": "Endgame"
+  },
+  "roles": {
+    "citizen": "Citizen",
+    "mafia": "Mafia",
+    "sheikh": "Sheikh",
+    "girl": "Girl",
+    "boy": "Boy",
+    "doctor": "Doctor",
+    "detective": "Detective",
+    "moderator": "Moderator"
+  },
+  "events": {
+    "timeline": {
+      "title": "Game Log",
+      "empty": "No events yet — the game is just getting started!",
+      "round": "Round {round}"
+    },
+    "VOTE_ELIMINATION": {
+      "normal": {
+        "1": "{player} has been eliminated by vote.",
+        "2": "The village voted. {player} is out."
+      },
+      "fun": {
+        "1": "🗳️ Democracy strikes again. {player} didn’t survive the ballot.",
+        "2": "📢 The people have spoken — {player} has left the chat.",
+        "3": "🪦 RIP {player}. Voted off the island."
+      },
+      "chaos": {
+        "1": "🗳️💀 {player} just got ratio’d IRL.",
+        "2": "👋 {player} tried to blend in. The village said NOPE.",
+        "3": "🚨 {player} has been democratically yeeted."
+      }
+    },
+    "MAFIA_ELIMINATION": {
+      "normal": {
+        "1": "Under cover of night, {player} was eliminated.",
+        "2": "Morning report: {player} did not survive the night."
+      },
+      "fun": {
+        "1": "🌙 The mafia filed paperwork and {player} was approved for elimination.",
+        "2": "🕵️ Night shift update: {player} got caught lacking.",
+        "3": "🖤 The mafia made a move — {player} is out."
+      },
+      "chaos": {
+        "1": "🌚 Midnight chaos unlocked: {player} has vanished from the lobby.",
+        "2": "🗡️ Sirens at dawn. {player} got removed from the storyline.",
+        "3": "💥 Night event complete: {player} has been eliminated."
+      }
+    },
+    "MAFIA_FAILED_ELIMINATION": {
+      "normal": {
+        "1": "The mafia attempted an elimination, but the target was protected.",
+        "2": "A night attack was made, but the target survived."
+      },
+      "fun": {
+        "1": "🛡️ The mafia swung and missed. The target is safe.",
+        "2": "✨ Plot armor activated. Someone survived the night.",
+        "3": "😮 The mafia had a plan. The night had other ideas."
+      },
+      "chaos": {
+        "1": "🌀 Night chaos: elimination attempt blocked.",
+        "2": "🚫 The mafia got denied at the final step.",
+        "3": "⚡ Unexpected twist: someone dodged elimination."
+      }
+    },
+    "SHEIKH_INVESTIGATION_CITIZEN": {
+      "normal": {
+        "1": "The Sheikh completed an investigation.",
+        "2": "An investigation was conducted."
+      },
+      "fun": {
+        "1": "🔍 The Sheikh did some detective work.",
+        "2": "🧠 Case notes updated: someone was investigated.",
+        "3": "📜 Quiet night, loud clues — investigation complete."
+      },
+      "chaos": {
+        "1": "🕯️ Suspicion meter rising. Investigation triggered.",
+        "2": "🧩 Someone got snooped on.",
+        "3": "⚖️ Night intel move: someone under review."
+      }
+    },
+    "SHEIKH_INVESTIGATION_MAFIA": {
+      "normal": {
+        "1": "The Sheikh completed an investigation.",
+        "2": "An investigation was conducted."
+      },
+      "fun": {
+        "1": "🔍 The Sheikh did some detective work.",
+        "2": "🧠 Case notes updated: someone was investigated.",
+        "3": "📜 Quiet night, loud clues — investigation complete."
+      },
+      "chaos": {
+        "1": "🕯️ Suspicion meter rising. Investigation triggered.",
+        "2": "🧩 Someone got snooped on.",
+        "3": "⚖️ Night intel move: someone under review."
+      }
+    },
+    "SHEIKH_INVESTIGATION": {
+      "normal": {
+        "1": "The Sheikh completed an investigation.",
+        "2": "An investigation was conducted."
+      },
+      "fun": {
+        "1": "🔍 The Sheikh did some detective work.",
+        "2": "🧠 Case notes updated: someone was investigated.",
+        "3": "📜 Quiet night, loud clues — investigation complete."
+      },
+      "chaos": {
+        "1": "🕯️ Suspicion meter rising. Investigation triggered.",
+        "2": "🧩 Someone got snooped on.",
+        "3": "⚖️ Night intel move: someone under review."
+      }
+    },
+    "ROUND_END": {
+      "normal": {
+        "1": "Round {round} has ended.",
+        "2": "End of round {round}."
+      },
+      "fun": {
+        "1": "⏳ Round {round} is in the books.",
+        "2": "📘 Round {round} wrapped. Next chaos incoming.",
+        "3": "🎬 Cut! Round {round} is done."
+      },
+      "chaos": {
+        "1": "🌪️ Round {round} has collapsed into history.",
+        "2": "🚨 Round {round} concluded. Brace for impact.",
+        "3": "🔥 Curtain drop on round {round}."
+      }
+    },
+    "VOTE_TIE": {
+      "normal": {
+        "1": "Public vote ended in a tie between: {players}.",
+        "2": "Tie vote recorded: {players}."
+      },
+      "fun": {
+        "1": "🤝 It’s a tie! Nobody blinked first: {players}.",
+        "2": "🎭 Perfect split from the village: {players}.",
+        "3": "🪙 Deadlock achieved. Tied players: {players}."
+      },
+      "chaos": {
+        "1": "⚔️ Vote collision detected. Tie between {players}.",
+        "2": "🧨 The ballots exploded into a tie: {players}.",
+        "3": "📛 Stalemate mode. Nobody moves: {players}."
+      }
+    },
+    "MAFIA_VOTE_TIE_RANDOM": {
+      "normal": {
+        "1": "Mafia vote tied; random selection chose {player}.",
+        "2": "Tie-break by chance selected {player}."
+      },
+      "fun": {
+        "1": "🎲 Mafia vote tie. RNG picked {player}.",
+        "2": "🕹️ Tie-break wheel spun and landed on {player}.",
+        "3": "📉 Equal votes, random fate: {player}."
+      },
+      "chaos": {
+        "1": "🎰 Total tie chaos. Random choice locked on {player}.",
+        "2": "⚡ Night lottery winner (unlucky): {player}.",
+        "3": "🧪 Tie-break protocol engaged. Selected: {player}."
+      }
+    },
+    "GIRL_PROTECTION": {
+      "summary": "🛡️ You protected a player this round."
+    },
+    "OWNER_PROMOTED_COORDINATOR": {
+      "normal": "The host was eliminated and promoted to coordinator.",
+      "fun": "🎛️ Host down, coordinator powers unlocked.",
+      "chaos": "⚡ Plot twist: the eliminated host is now coordinator."
+    }
+  },
+  "errors": {
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "cookiesBlocked": "Sign-in could not be completed because auth cookies were blocked. Enable cookies or use HTTPS.",
+    "mobileCookieHint": "If you are on mobile, open the HTTPS URL and allow cookies. Some in-app browsers block auth cookies on HTTP.",
+    "network": "Network error. Please try again.",
+    "unknown": "Something went wrong.",
+    "roomNotFound": "Room not found.",
+    "roomFull": "Room is full.",
+    "gameAlreadyStarted": "Game has already started."
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": {
+      "title": "Profile",
+      "updateDisplayName": "Update Display Name",
+      "avatar": "Avatar",
+      "changeAvatar": "Change Avatar",
+      "uploading": "Uploading...",
+      "maxSize": "Max size 5MB"
+    },
+    "security": {
+      "title": "Security",
+      "changePassword": "Change Password",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "confirmNewPassword": "Confirm New Password",
+      "passwordHelp": "Enter any password"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "music": "Background Music",
+      "musicEnabled": "Enabled",
+      "musicDisabled": "Disabled",
+      "theme": "Theme Color",
+      "themePresets": "Presets",
+      "themeCustom": "Custom",
+      "themeReset": "Reset to Default",
+      "themePreview": "Preview",
+      "colors": {
+        "purple": "Royal Purple",
+        "red": "Crimson",
+        "blue": "Ocean Blue",
+        "green": "Emerald",
+        "orange": "Sunset",
+        "pink": "Rose",
+        "cyan": "Teal",
+        "gold": "Gold"
+      }
+    },
+    "saved": "Changes saved",
+    "discardPrompt": "You have unsaved changes. Discard?",
+    "discard": "Discard",
+    "stay": "Stay",
+    "save": "Save",
+    "edit": "Edit",
+    "audio": "Audio",
+    "notifications": "Notifications",
+    "signOut": "Sign Out",
+    "initialsV1": "Initials (v1)"
+  },
+  "reactions": {
+    "pickEmoji": "React",
+    "clear": "Clear"
+  },
+  "chat": {
+    "title": "Chat",
+    "send": "Send",
+    "placeholder": "Type a message...",
+    "disabled": "Chat is disabled by the room owner",
+    "muted": "Chat is muted",
+    "eliminated": "You are eliminated — spectating",
+    "rateLimited": "Slow down! Try again in a moment",
+    "empty": "No messages yet",
+    "unread": "{count} new",
+    "enableChat": "Enable Chat",
+    "muteAll": "Mute All",
+    "channel": {
+      "public": "Public Chat",
+      "mafia": "Mafia Chat"
+    },
+    "template": {
+      "suspect": "I suspect {player}",
+      "voteFor": "Vote for {player}",
+      "trustMe": "Trust me, I'm innocent",
+      "waitNextRound": "Let's wait for the next round",
+      "followMyLead": "Follow my lead",
+      "sayNothing": "Stay quiet, don't reveal anything",
+      "mafiaTarget": "Target {player} tonight",
+      "mafiaAvoid": "Don't target {player}",
+      "mafiaBlend": "Act normal, blend in",
+      "mafiaAgree": "Agreed"
+    },
+    "anonymous": {
+      "alias": "MAFIA",
+      "sendAs": "Send as",
+      "sendAsYou": "You",
+      "sendAsMafia": "MAFIA",
+      "active": "Sending as MAFIA",
+      "notAllowed": "Only Mafia members can send anonymous messages"
+    },
+    "voice": {
+      "ya_patl": "Ya Batl",
+      "7hl_3ne": "Leave me alone",
+      "lh_lh_lh": "Lh Lh Lh",
+      "lk_mbsoot": "I am haaappy",
+      "lk_3la_meen": "Lk 3la meen",
+      "laaa": "Nooooo",
+      "picker": {
+        "title": "Voice Messages",
+        "preview": "Preview",
+        "send": "Send"
+      },
+      "fallback": "Voice message",
+      "autoplayBlocked": "Tap anywhere to enable sound"
+    }
+  },
+  "mobile": {
+    "createGame": "Create Game",
+    "joinGame": "Join Game",
+    "online": "Online",
+    "lan": "LAN",
+    "local": "Local",
+    "enterRoomCode": "Enter Room Code",
+    "voiceChat": "Voice Chat",
+    "mutedByHost": "Muted by host"
+  }
+}

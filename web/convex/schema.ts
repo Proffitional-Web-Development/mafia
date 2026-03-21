@@ -61,6 +61,7 @@ export default defineSchema({
       }),
     ),
     themeColor: v.optional(v.union(v.string(), v.null())),
+    pushTokens: v.optional(v.array(v.string())),
   })
     .index("phone", ["phone"])
     .index("by_username", ["username"])
@@ -97,6 +98,7 @@ export default defineSchema({
       v.literal("in-game"),
       v.literal("finished"),
     ),
+    voiceEnabled: v.optional(v.boolean()),
     currentGameId: v.optional(v.id("games")),
     createdAt: v.number(),
     lastActivityAt: v.number(),
@@ -141,6 +143,7 @@ export default defineSchema({
     winnerFaction: v.optional(
       v.union(v.literal("mafia"), v.literal("citizens")),
     ),
+    mutedPlayers: v.optional(v.array(v.string())),
     chatMuted: v.optional(v.boolean()),
     cleanupScheduledId: v.optional(v.id("_scheduled_functions")),
   })
