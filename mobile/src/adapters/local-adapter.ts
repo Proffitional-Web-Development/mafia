@@ -1,7 +1,7 @@
 // LocalAdapter — in-memory game engine for single-device pass-the-phone play.
 // Implements the full GameAdapter interface using @mafia/engine functions directly.
 
-import type { GameAdapter, ModeConfig } from "./types";
+import type { GameAdapter, ModeConfig, PlayerInfo, ChatMessage, VoteInfo, RoomInfo } from "./types";
 import {
   buildRoleList,
   shuffleArray,
@@ -53,9 +53,9 @@ export class LocalAdapter implements GameAdapter {
 
   // Subscription callback sets
   private stateCallbacks: Set<Callback<GameState>> = new Set();
-  private playerCallbacks: Set<Callback<PlayerState[]>> = new Set();
-  private voteCallbacks: Set<Callback<Vote[]>> = new Set();
-  private roomCallbacks: Set<Callback<any>> = new Set();
+  private playerCallbacks: Set<Callback<PlayerInfo[]>> = new Set();
+  private voteCallbacks: Set<Callback<VoteInfo[]>> = new Set();
+  private roomCallbacks: Set<Callback<RoomInfo>> = new Set();
 
   capabilities = { voice: false, push: false, chat: false, reactions: false };
 
@@ -305,27 +305,27 @@ export class LocalAdapter implements GameAdapter {
     return () => this.stateCallbacks.delete(cb);
   }
 
-  subscribePlayers(cb: Callback<PlayerState[]>): () => void {
+  subscribePlayers(cb: Callback<PlayerInfo[]>): () => void {
     this.playerCallbacks.add(cb);
-    cb([...this.playerStates]);
+    cb(this._toPlayerInfos());
     return () => this.playerCallbacks.delete(cb);
   }
 
-  subscribeVotes(cb: Callback<Vote[]>): () => void {
+  subscribeVotes(cb: Callback<VoteInfo[]>): () => void {
     this.voteCallbacks.add(cb);
-    cb([...this.votes]);
+    cb(this._toVoteInfos());
     return () => this.voteCallbacks.delete(cb);
   }
 
-  subscribeChat(cb: Callback<any[]>): () => void {
-    // no chat — immediately call with empty array
+  subscribeChat(cb: Callback<ChatMessage[]>): () => void {
+    // no chat in local mode — immediately call with empty array
     cb([]);
     return () => {};
   }
 
-  subscribeRoom(cb: Callback<any>): () => void {
+  subscribeRoom(cb: Callback<RoomInfo>): () => void {
     this.roomCallbacks.add(cb);
-    cb({ code: "LOCAL", settings: this.settings });
+    cb(this._toRoomInfo());
     return () => this.roomCallbacks.delete(cb);
   }
 
@@ -436,13 +436,43 @@ export class LocalAdapter implements GameAdapter {
 
   private notifyAll(): void {
     this.stateCallbacks.forEach((cb) => cb({ ...this.gameState }));
-    this.playerCallbacks.forEach((cb) => cb([...this.playerStates]));
-    this.roomCallbacks.forEach((cb) =>
-      cb({ code: "LOCAL", settings: this.settings }),
-    );
+    this.playerCallbacks.forEach((cb) => cb(this._toPlayerInfos()));
+    this.roomCallbacks.forEach((cb) => cb(this._toRoomInfo()));
   }
 
   private notifyVotes(): void {
-    this.voteCallbacks.forEach((cb) => cb([...this.votes]));
+    this.voteCallbacks.forEach((cb) => cb(this._toVoteInfos()));
+  }
+
+  private _toPlayerInfos(): PlayerInfo[] {
+    return this.playerStates.map((p, i) => ({
+      id: p.id,
+      userId: p.id,
+      name: this.playerNames[i] ?? `Player ${i + 1}`,
+      role: p.role,
+      isAlive: p.isAlive,
+    }));
+  }
+
+  private _toVoteInfos(): VoteInfo[] {
+    return this.votes.map((v) => ({
+      voterId: v.voterId,
+      targetId: v.targetId ?? null,
+      isSkip: !v.targetId,
+    }));
+  }
+
+  private _toRoomInfo(): RoomInfo {
+    return {
+      id: "LOCAL",
+      code: "LOCAL",
+      ownerId: this.playerStates[0]?.id ?? "",
+      status: this.gameState.phase === "lobby"
+        ? "waiting"
+        : this.gameState.phase === "finished"
+          ? "finished"
+          : "playing",
+      settings: this.settings as unknown as Record<string, unknown>,
+    };
   }
 }

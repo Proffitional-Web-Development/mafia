@@ -15,7 +15,7 @@
 // adapter — screens use useQuery from convex/react directly, which provides
 // real-time updates via the Convex websocket.
 
-import type { GameAdapter, GameState, ModeConfig, RoomSettings } from "./types";
+import type { GameAdapter, GameState, ModeConfig, RoomSettings, PlayerInfo, ChatMessage, VoteInfo, RoomInfo } from "./types";
 import { GameError } from "./types";
 
 export class OnlineAdapter implements GameAdapter {
@@ -205,22 +205,22 @@ export class OnlineAdapter implements GameAdapter {
     return () => {};
   }
 
-  subscribeChat(_cb: (messages: any[]) => void): () => void {
+  subscribeChat(_cb: (messages: ChatMessage[]) => void): () => void {
     // TODO (online mode): Use useQuery(api.chat.getChatMessages, { gameId, channel }) in the screen.
     return () => {};
   }
 
-  subscribePlayers(_cb: (players: any[]) => void): () => void {
+  subscribePlayers(_cb: (players: PlayerInfo[]) => void): () => void {
     // TODO (online mode): Use useQuery(api.players.getPlayers, { gameId }) in the screen.
     return () => {};
   }
 
-  subscribeVotes(_cb: (votes: any[]) => void): () => void {
+  subscribeVotes(_cb: (votes: VoteInfo[]) => void): () => void {
     // TODO (online mode): Use useQuery(api.publicVoting.getPublicVotes, { gameId }) in the screen.
     return () => {};
   }
 
-  subscribeRoom(_cb: (room: any) => void): () => void {
+  subscribeRoom(_cb: (room: RoomInfo) => void): () => void {
     // TODO (online mode): Use useQuery(api.rooms.getRoomState, { roomId }) in the screen.
     return () => {};
   }

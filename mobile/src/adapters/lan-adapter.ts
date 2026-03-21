@@ -9,7 +9,7 @@
  * device (hostAddress must be provided as "ws://192.168.x.x:PORT").
  */
 
-import type { GameAdapter, ModeConfig } from "./types";
+import type { GameAdapter, ModeConfig, PlayerInfo, ChatMessage, VoteInfo, RoomInfo } from "./types";
 import { GameError } from "./types";
 import type {
   GameState,
@@ -56,14 +56,14 @@ export class LanAdapter implements GameAdapter {
   private _players: PlayerState[] = [];
   private _votes: Vote[] = [];
   private _room: { roomCode: string; settings: RoomSettings; players: Array<{ id: string; name: string }> } | null = null;
-  private _chat: any[] = [];
+  private _chat: ChatMessage[] = [];
 
   // Subscription callbacks
   private _gameStateSubs: Array<(s: GameState) => void> = [];
-  private _playersSubs: Array<(p: any[]) => void> = [];
-  private _votesSubs: Array<(v: any[]) => void> = [];
-  private _roomSubs: Array<(r: any) => void> = [];
-  private _chatSubs: Array<(c: any[]) => void> = [];
+  private _playersSubs: Array<(p: PlayerInfo[]) => void> = [];
+  private _votesSubs: Array<(v: VoteInfo[]) => void> = [];
+  private _roomSubs: Array<(r: RoomInfo) => void> = [];
+  private _chatSubs: Array<(c: ChatMessage[]) => void> = [];
   private _connectionLostHandlers: Array<() => void> = [];
 
   // ─── GameAdapter: Connection ────────────────────────────────────────────────
@@ -203,27 +203,27 @@ export class LanAdapter implements GameAdapter {
     return () => { this._gameStateSubs = this._gameStateSubs.filter((s) => s !== cb); };
   }
 
-  subscribeChat(cb: (messages: any[]) => void): Unsubscribe {
+  subscribeChat(cb: (messages: ChatMessage[]) => void): Unsubscribe {
     this._chatSubs.push(cb);
     if (this._chat.length) cb(this._chat);
     return () => { this._chatSubs = this._chatSubs.filter((s) => s !== cb); };
   }
 
-  subscribePlayers(cb: (players: any[]) => void): Unsubscribe {
+  subscribePlayers(cb: (players: PlayerInfo[]) => void): Unsubscribe {
     this._playersSubs.push(cb);
-    if (this._players.length) cb(this._players);
+    if (this._players.length) cb(this._toPlayerInfos());
     return () => { this._playersSubs = this._playersSubs.filter((s) => s !== cb); };
   }
 
-  subscribeVotes(cb: (votes: any[]) => void): Unsubscribe {
+  subscribeVotes(cb: (votes: VoteInfo[]) => void): Unsubscribe {
     this._votesSubs.push(cb);
-    if (this._votes.length) cb(this._votes);
+    if (this._votes.length) cb(this._toVoteInfos());
     return () => { this._votesSubs = this._votesSubs.filter((s) => s !== cb); };
   }
 
-  subscribeRoom(cb: (room: any) => void): Unsubscribe {
+  subscribeRoom(cb: (room: RoomInfo) => void): Unsubscribe {
     this._roomSubs.push(cb);
-    if (this._room) cb(this._room);
+    if (this._room) cb(this._toRoomInfo(this._room));
     return () => { this._roomSubs = this._roomSubs.filter((s) => s !== cb); };
   }
 
@@ -244,7 +244,7 @@ export class LanAdapter implements GameAdapter {
       settings: this.host.getSettings(),
       players: this.host.getPlayerList(),
     };
-    this._notify(this._roomSubs, this._room);
+    this._notify(this._roomSubs, this._toRoomInfo(this._room));
 
     // Start the TCP server (networking layer — currently a stub)
     this.host.start(DEFAULT_PORT);
@@ -304,14 +304,14 @@ export class LanAdapter implements GameAdapter {
       case "roomInfo":
         this.roomCode = msg.roomCode;
         this._room = { roomCode: msg.roomCode, settings: msg.settings, players: msg.players };
-        this._notify(this._roomSubs, this._room);
+        this._notify(this._roomSubs, this._toRoomInfo(this._room));
         break;
 
       case "gameState":
         this._gameState = msg.state;
         this._players = msg.players;
         this._notify(this._gameStateSubs, this._gameState);
-        this._notify(this._playersSubs, this._players);
+        this._notify(this._playersSubs, this._toPlayerInfos());
         break;
 
       case "yourRole":
@@ -326,7 +326,7 @@ export class LanAdapter implements GameAdapter {
               ...this._room,
               players: [...this._room.players, { id: msg.playerId, name: msg.displayName }],
             };
-            this._notify(this._roomSubs, this._room);
+            this._notify(this._roomSubs, this._toRoomInfo(this._room));
           }
         }
         break;
@@ -337,23 +337,32 @@ export class LanAdapter implements GameAdapter {
             ...this._room,
             players: this._room.players.filter((p) => p.id !== msg.playerId),
           };
-          this._notify(this._roomSubs, this._room);
+          this._notify(this._roomSubs, this._toRoomInfo(this._room));
         }
         break;
 
       case "voteUpdate":
         this._votes = msg.votes;
-        this._notify(this._votesSubs, this._votes);
+        this._notify(this._votesSubs, this._toVoteInfos());
         break;
 
       case "abilityResult":
         // Could add a dedicated subscription if screens need it
         break;
 
-      case "chatMessage":
-        this._chat = [...this._chat, msg];
+      case "chatMessage": {
+        const chatMsg: ChatMessage = {
+          id: `${msg.senderId}_${msg.timestamp}`,
+          senderId: msg.senderId,
+          senderName: msg.senderName,
+          content: msg.text,
+          channel: msg.channel as "public" | "mafia",
+          timestamp: msg.timestamp,
+        };
+        this._chat = [...this._chat, chatMsg];
         this._notify(this._chatSubs, this._chat);
         break;
+      }
 
       case "error":
         console.warn("[LanAdapter] Host error:", msg.message);
@@ -414,5 +423,37 @@ export class LanAdapter implements GameAdapter {
     for (const cb of subs) {
       try { cb(value); } catch { /* ignore listener errors */ }
     }
+  }
+
+  // ─── Private: mapping helpers ────────────────────────────────────────────────
+
+  private _toPlayerInfos(): PlayerInfo[] {
+    return this._players.map((p) => ({
+      id: p.id,
+      userId: p.id,
+      name: this._room?.players.find((rp) => rp.id === p.id)?.name ?? p.id,
+      role: p.role,
+      isAlive: p.isAlive,
+    }));
+  }
+
+  private _toVoteInfos(): VoteInfo[] {
+    return this._votes.map((v) => ({
+      voterId: v.voterId,
+      targetId: v.targetId ?? null,
+      isSkip: !v.targetId,
+    }));
+  }
+
+  private _toRoomInfo(room: { roomCode: string; settings: RoomSettings; players: Array<{ id: string; name: string }> }): RoomInfo {
+    return {
+      id: room.roomCode,
+      code: room.roomCode,
+      ownerId: room.players[0]?.id ?? "",
+      status: this._gameState
+        ? this._gameState.phase === "finished" ? "finished" : "playing"
+        : "waiting",
+      settings: room.settings as unknown as Record<string, unknown>,
+    };
   }
 }

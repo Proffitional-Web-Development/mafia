@@ -23,6 +23,49 @@ export type {
   Faction,
 };
 
+export interface PlayerInfo {
+  id: string;
+  userId: string;
+  name: string;
+  role?: PlayerRole;
+  isAlive: boolean;
+  isConnected?: boolean;
+}
+
+export interface ChatMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  content: string;
+  channel: "public" | "mafia";
+  timestamp: number;
+  isAnonymous?: boolean;
+  templateKey?: string;
+  templateParams?: Record<string, string>;
+}
+
+export interface VoteInfo {
+  voterId: string;
+  targetId: string | null;
+  isSkip: boolean;
+}
+
+export interface RoomInfo {
+  id: string;
+  code: string;
+  ownerId: string;
+  status: "waiting" | "playing" | "finished";
+  voiceEnabled?: boolean;
+  settings: Record<string, unknown>;
+}
+
+export interface GameStateInfo {
+  phase: GamePhase;
+  round: number;
+  phaseDeadlineAt?: number;
+  tiedCandidates?: string[];
+}
+
 export type ModeConfig =
   | { mode: "online"; convexUrl: string; authToken: string }
   | { mode: "lan"; host?: boolean; hostAddress?: string; displayName: string }
@@ -93,10 +136,10 @@ export interface GameAdapter {
   // The adapter exposes them as callback-based subscriptions so other modes
   // (LAN, Local) can plug in WebSocket or in-memory state.
   subscribeGameState(cb: (state: GameState) => void): () => void;
-  subscribeChat(cb: (messages: any[]) => void): () => void;
-  subscribePlayers(cb: (players: any[]) => void): () => void;
-  subscribeVotes(cb: (votes: any[]) => void): () => void;
-  subscribeRoom(cb: (room: any) => void): () => void;
+  subscribeChat(cb: (messages: ChatMessage[]) => void): () => void;
+  subscribePlayers(cb: (players: PlayerInfo[]) => void): () => void;
+  subscribeVotes(cb: (votes: VoteInfo[]) => void): () => void;
+  subscribeRoom(cb: (room: RoomInfo) => void): () => void;
 
   // ── Capabilities ─────────────────────────────────────────────────────────
   capabilities: {

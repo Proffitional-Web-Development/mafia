@@ -59,15 +59,22 @@ export function LanBrowserScreen() {
       let playerCount = 1;
 
       const unsubRoom = adapter.subscribeRoom((room) => {
-        roomCode = room.roomCode;
-        playerCount = room.players.length;
+        roomCode = room.code;
         setHosting((prev) =>
-          prev ? { ...prev, roomCode, playerCount } : { roomCode, playerCount, adapter },
+          prev ? { ...prev, roomCode } : { roomCode, playerCount, adapter },
+        );
+      });
+
+      const unsubPlayers = adapter.subscribePlayers((players) => {
+        playerCount = players.length;
+        setHosting((prev) =>
+          prev ? { ...prev, playerCount } : null,
         );
       });
 
       adapter.onConnectionLost(() => {
         unsubRoom();
+        unsubPlayers();
         setHosting(null);
       });
 

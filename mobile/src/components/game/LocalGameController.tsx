@@ -11,7 +11,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Modal, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import type { GamePhase, GameState, PlayerState } from "@mafia/engine";
+import type { GamePhase, GameState } from "@mafia/engine";
+import type { PlayerInfo } from "../../adapters/types";
 import type { LocalAdapter } from "../../adapters/local-adapter";
 import { PrivatePeekScreen } from "../../screens/PrivatePeekScreen";
 import { VoteGrid } from "./VoteGrid";
@@ -36,7 +37,7 @@ interface Props {
 
 export interface LocalControllerContext {
   gameState: GameState;
-  playerStates: PlayerState[];
+  playerStates: PlayerInfo[];
   /** True when the controller is handling pass-the-phone turns (children should be hidden) */
   isPassingPhone: boolean;
   /** Owner-facing action: confirm public voting results */
@@ -53,7 +54,7 @@ export interface LocalControllerContext {
 
 function buildTurnOrder(
   phase: GamePhase,
-  players: PlayerState[],
+  players: PlayerInfo[],
 ): number[] {
   switch (phase) {
     case "cardDistribution":
@@ -81,7 +82,7 @@ function buildTurnOrder(
         .filter(({ p }) => p.isAlive && (p.role === "sheikh" || p.role === "girl"))
         .sort((a, b) => {
           const order = { sheikh: 0, girl: 1 } as Record<string, number>;
-          return (order[a.p.role] ?? 2) - (order[b.p.role] ?? 2);
+          return (order[a.p.role ?? ""] ?? 2) - (order[b.p.role ?? ""] ?? 2);
         })
         .map(({ i }) => i);
 
@@ -360,7 +361,13 @@ const abStyles = StyleSheet.create({
 
 export function LocalGameController({ adapter, children }: Props) {
   const [gameState, setGameState] = useState<GameState>(adapter.getGameState());
-  const [playerStates, setPlayerStates] = useState<PlayerState[]>(adapter.getPlayerStates());
+  const [playerStates, setPlayerStates] = useState<PlayerInfo[]>(adapter.getPlayerStates().map((p, i) => ({
+    id: p.id,
+    userId: p.id,
+    name: adapter.getPlayerName(i),
+    role: p.role,
+    isAlive: p.isAlive,
+  })));
 
   // Pass-the-phone flow state
   const [flow, setFlow] = useState<LocalFlowState>({
