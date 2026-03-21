@@ -52,7 +52,10 @@
     "title": "MAFIA",
     "subtitle": "Sign in to play",
     "usernameRequired": "Username and password are required.",
-    "notWired": "Auth not yet wired."
+    "notWired": "Auth not yet wired.",
+    "invalidCredentials": "Invalid username or password.",
+    "signUpSuccess": "Account created!",
+    "usernameRules": "3-24 characters, letters, numbers, underscores"
   },
   "join": {
     "title": "Join Room",
