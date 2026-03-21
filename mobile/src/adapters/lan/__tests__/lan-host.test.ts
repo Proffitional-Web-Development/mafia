@@ -515,11 +515,13 @@ describe("Chat", () => {
 // ---------------------------------------------------------------------------
 
 describe("start() and stop()", () => {
-  it("start() calls _onServerReady callback if set", () => {
+  it("start() calls _onServerReady callback if set", async () => {
     const host = new LanHost(HOST_ID, HOST_NAME);
     const ready = vi.fn();
     host._onServerReady = ready;
     host.start(3000);
+    // TCP server listen callback is async — wait a tick
+    await new Promise((r) => setTimeout(r, 10));
     expect(ready).toHaveBeenCalledOnce();
   });
 
