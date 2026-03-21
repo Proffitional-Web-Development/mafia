@@ -34,6 +34,8 @@ import {
   type HostMessage,
 } from "@mafia/engine";
 
+const MAX_CHAT_HISTORY = 500;
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface ConnectedPlayer {
@@ -467,6 +469,9 @@ export class LanHost {
       timestamp: Date.now(),
     };
     this.chatHistory.push(msg);
+    if (this.chatHistory.length > MAX_CHAT_HISTORY) {
+      this.chatHistory = this.chatHistory.slice(-MAX_CHAT_HISTORY);
+    }
 
     const hostMsg: HostMessage = {
       type: "chatMessage",
