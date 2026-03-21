@@ -11,6 +11,7 @@ import { useConvexAuth } from "convex/react";
 import { makeFunctionReference } from "convex/server";
 import { ConvexProvider } from "./src/providers/ConvexProvider";
 import { VoiceProvider } from "./src/voice/VoiceProvider";
+import { AdapterManager } from "./src/providers/AdapterManager";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { registerForPushNotifications } from "./src/notifications/setup";
 import { setupNotificationListeners } from "./src/notifications/handlers";
@@ -69,8 +70,10 @@ export default function App() {
       <ConvexProvider>
         <PushTokenRegistrar />
         <VoiceProvider>
-          <StatusBar style="light" />
-          <RootNavigator navigationRef={navigationRef} />
+          <AdapterManager>
+            <StatusBar style="light" />
+            <RootNavigator navigationRef={navigationRef} />
+          </AdapterManager>
         </VoiceProvider>
       </ConvexProvider>
     </GestureHandlerRootView>
