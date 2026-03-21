@@ -8,10 +8,12 @@ import { ModePickerModal, type GameMode } from "../components/ModePickerModal";
 import { useAdapterManager } from "../providers/AdapterManager";
 import { OnlineAdapter } from "../adapters/online-adapter";
 import { convex } from "../lib/convex";
+import { useTranslation } from "react-i18next";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
+  const { t } = useTranslation();
   const [modalVisible, setModalVisible] = useState(false);
   const [modalPurpose, setModalPurpose] = useState<"create" | "join">("create");
   const { setAdapter } = useAdapterManager();
@@ -42,7 +44,7 @@ export function HomeScreen({ navigation }: Props) {
           const roomId = adapter.roomId!;
           navigation.navigate("RoomLobby", { roomId, mode });
         } catch (err) {
-          Alert.alert("Error", "Failed to create room. Please try again.");
+          Alert.alert(t("common.error"), t("common.networkError"));
         }
       } else if (mode === "lan") {
         if (__DEV__) {
@@ -70,8 +72,8 @@ export function HomeScreen({ navigation }: Props) {
 
       {/* Hero */}
       <View style={styles.hero}>
-        <Text style={styles.title}>MAFIA</Text>
-        <Text style={styles.subtitle}>The Party Game</Text>
+        <Text style={styles.title}>{t("auth.title")}</Text>
+        <Text style={styles.subtitle}>{t("home.subtitle")}</Text>
       </View>
 
       {/* Actions */}
@@ -85,7 +87,7 @@ export function HomeScreen({ navigation }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Create game"
         >
-          <Text style={styles.buttonText}>Create Game</Text>
+          <Text style={styles.buttonText}>{t("mobile.createGame")}</Text>
         </Pressable>
         <Pressable
           style={({ pressed }) => [
@@ -97,7 +99,7 @@ export function HomeScreen({ navigation }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Join game"
         >
-          <Text style={styles.buttonText}>Join Game</Text>
+          <Text style={styles.buttonText}>{t("mobile.joinGame")}</Text>
         </Pressable>
       </View>
 
@@ -106,7 +108,7 @@ export function HomeScreen({ navigation }: Props) {
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
         onSelect={handleModeSelect}
-        title={modalPurpose === "create" ? "Create Game" : "Join Game"}
+        title={modalPurpose === "create" ? t("mobile.createGame") : t("mobile.joinGame")}
       />
     </View>
   );

@@ -25,7 +25,9 @@
     "alive": "حي",
     "round": "الجولة {number}",
     "players": "اللاعبون",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "error": "خطأ",
+    "networkError": "خطأ في الشبكة. يرجى المحاولة مرة أخرى."
   },
   "home": {
     "title": "لعبة المافيا",
@@ -34,7 +36,8 @@
     "description": "يلزم تسجيل الدخول للوصول إلى ميزات اللعب.",
     "goToGame": "اذهب إلى اللعبة",
     "completeProfile": "أكمل الملف الشخصي",
-    "signInOrSignUp": "تسجيل الدخول / إنشاء حساب"
+    "signInOrSignUp": "تسجيل الدخول / إنشاء حساب",
+    "subtitle": "لعبة الحفلات"
   },
   "auth": {
     "signIn": "تسجيل الدخول",
@@ -45,7 +48,11 @@
     "username": "اسم المستخدم",
     "password": "كلمة المرور",
     "authenticationFailed": "فشلت عملية تسجيل الدخول.",
-    "googleSignInFailed": "فشل تسجيل الدخول عبر Google."
+    "googleSignInFailed": "فشل تسجيل الدخول عبر Google.",
+    "title": "مافيا",
+    "subtitle": "سجّل دخولك للعب",
+    "usernameRequired": "اسم المستخدم وكلمة المرور مطلوبان.",
+    "notWired": "التوثيق غير مفعّل بعد."
   },
   "onboarding": {
     "title": "أكمل ملفك الشخصي",
@@ -566,7 +573,13 @@
     "saved": "تم حفظ التغييرات",
     "discardPrompt": "لديك تغييرات غير محفوظة. تجاهل؟",
     "discard": "تجاهل",
-    "stay": "بقاء"
+    "stay": "بقاء",
+    "save": "حفظ",
+    "edit": "تعديل",
+    "audio": "الصوت",
+    "notifications": "الإشعارات",
+    "signOut": "تسجيل الخروج",
+    "initialsV1": "الأحرف الأولى (v1)"
   },
   "reactions": {
     "pickEmoji": "تفاعل",
@@ -633,5 +646,81 @@
     "enterRoomCode": "أدخل رمز الغرفة",
     "voiceChat": "الدردشة الصوتية",
     "mutedByHost": "مكتوم من قبل المضيف"
+  },
+  "join": {
+    "title": "انضمام لغرفة",
+    "enterCode": "أدخل رمز الغرفة",
+    "askHost": "اطلب من المضيف الرمز المكوّن من 6 أحرف",
+    "codePlaceholder": "ABC123",
+    "invalidCode": "يرجى إدخال رمز غرفة مكوّن من 6 أحرف.",
+    "browsePublic": "تصفّح الغرف العامة",
+    "comingSoon": "قريباً",
+    "players": "لاعبين",
+    "by": "بواسطة {{name}}",
+    "roomNotFound": "الغرفة غير موجودة.",
+    "roomFull": "الغرفة ممتلئة.",
+    "joinButton": "انضمام للغرفة"
+  },
+  "lobby": {
+    "roomCode": "رمز الغرفة",
+    "tapToCopy": "انقر للنسخ والمشاركة",
+    "copied": "تم النسخ!",
+    "copiedMessage": "تم نسخ رمز الغرفة {{code}}.",
+    "playersCount": "اللاعبون ({{count}})",
+    "roomSettings": "إعدادات الغرفة",
+    "discussionTime": "وقت النقاش",
+    "seconds": "ث",
+    "maxPlayers": "أقصى عدد لاعبين",
+    "enabledRoles": "الأدوار المفعّلة",
+    "needMore": "تحتاج {{count}} لاعبين إضافيين",
+    "leaveRoom": "مغادرة الغرفة",
+    "leaveConfirm": "هل أنت متأكد من المغادرة؟",
+    "startGame": "بدء اللعبة"
+  },
+  "localSetup": {
+    "title": "لعبة محلية",
+    "subtitle": "مرّر الهاتف للعب",
+    "players": "اللاعبون",
+    "playerNames": "أسماء اللاعبين",
+    "playerN": "لاعب {{n}}",
+    "roles": "الأدوار",
+    "sheikhDesc": "يحقق مع لاعب كل ليلة",
+    "girlDesc": "تحمي لاعباً كل ليلة",
+    "boyDesc": "يأخذ لاعباً أخيراً عند إقصائه",
+    "discussionTime": "وقت النقاش",
+    "startGame": "بدء اللعبة",
+    "fillNames": "أدخل جميع أسماء اللاعبين للبدء"
+  },
+  "lan": {
+    "title": "لعبة شبكة محلية",
+    "subtitle": "العب على نفس شبكة الواي فاي",
+    "yourName": "اسمك",
+    "enterName": "أدخل اسمك المعروض",
+    "hosting": "استضافة",
+    "stop": "إيقاف",
+    "roomCode": "رمز الغرفة",
+    "playersConnected": "{{count}} لاعب متصل",
+    "needMore": "تحتاج {{count}} إضافي",
+    "hostGame": "استضافة لعبة",
+    "nearbyGames": "ألعاب قريبة",
+    "nearbyGamesCount": "ألعاب قريبة ({{count}})",
+    "noGames": "لا توجد ألعاب على هذه الشبكة",
+    "discoveryHint": "الاكتشاف يتطلب react-native-zeroconf (غير متوفر في Expo Go)",
+    "joinManually": "انضمام يدوي",
+    "addressPlaceholder": "192.168.1.5  أو  192.168.1.5:7890",
+    "scanQR": "مسح رمز QR",
+    "experimental": "تجريبي — شبكة LAN غير مفعّلة بعد",
+    "join": "انضمام",
+    "comingSoon": "قريباً",
+    "qrHint": "مسح رمز QR يتطلب وحدة الكاميرا الأصلية."
+  },
+  "modes": {
+    "online": "أونلاين",
+    "onlineDesc": "العب مع أصدقائك في أي مكان عبر الإنترنت",
+    "lan": "شبكة محلية",
+    "lanDesc": "على نفس شبكة الواي فاي",
+    "local": "محلي",
+    "localDesc": "مرّر الهاتف على جهاز واحد",
+    "chooseMode": "اختر وضع اللعب"
   }
 }

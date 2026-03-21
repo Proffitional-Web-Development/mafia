@@ -20,6 +20,7 @@ import { colors, fontSize, spacing } from "../theme";
 import { commonStyles } from "../lib/styles";
 import { useAdapterManager } from "../providers/AdapterManager";
 import { LocalAdapter } from "../adapters/local-adapter";
+import { useTranslation } from "react-i18next";
 
 type Props = NativeStackScreenProps<RootStackParamList, "LocalSetup">;
 
@@ -30,6 +31,7 @@ const MAX_DISCUSSION = 600;
 const DISCUSSION_STEP = 30;
 
 export function LocalSetupScreen({ navigation }: Props) {
+  const { t } = useTranslation();
   const [playerCount, setPlayerCount] = useState(5);
   const [names, setNames] = useState<string[]>(Array(5).fill(""));
   const [enableSheikh, setEnableSheikh] = useState(true);
@@ -117,13 +119,13 @@ export function LocalSetupScreen({ navigation }: Props) {
           >
             <Text style={styles.backArrow}>←</Text>
           </TouchableOpacity>
-          <Text style={styles.title}>Local Game</Text>
-          <Text style={styles.subtitle}>Pass the phone to play</Text>
+          <Text style={styles.title}>{t("localSetup.title")}</Text>
+          <Text style={styles.subtitle}>{t("localSetup.subtitle")}</Text>
         </View>
 
         {/* Player count */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Players</Text>
+          <Text style={styles.sectionTitle}>{t("localSetup.players")}</Text>
           <View style={styles.stepper}>
             <Pressable
               style={[styles.stepBtn, playerCount <= MIN_PLAYERS && styles.stepBtnDisabled]}
@@ -147,7 +149,7 @@ export function LocalSetupScreen({ navigation }: Props) {
 
         {/* Name inputs */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Player Names</Text>
+          <Text style={styles.sectionTitle}>{t("localSetup.playerNames")}</Text>
           {names.map((name, i) => (
             <TextInput
               key={i}
@@ -157,7 +159,7 @@ export function LocalSetupScreen({ navigation }: Props) {
               style={[styles.nameInput, name.trim().length === 0 && styles.nameInputEmpty]}
               value={name}
               onChangeText={(v) => updateName(i, v)}
-              placeholder={`Player ${i + 1}`}
+              placeholder={t("localSetup.playerN", { n: i + 1 })}
               placeholderTextColor={colors.textMuted}
               returnKeyType={i < names.length - 1 ? "next" : "done"}
               onSubmitEditing={() => {
@@ -173,15 +175,15 @@ export function LocalSetupScreen({ navigation }: Props) {
 
         {/* Roles */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Roles</Text>
-          <RoleToggle label="Sheikh" description="Investigates a player each night" value={enableSheikh} onChange={setEnableSheikh} color="#f59e0b" />
-          <RoleToggle label="Girl" description="Protects a player each night" value={enableGirl} onChange={setEnableGirl} color="#ec4899" />
-          <RoleToggle label="Boy" description="Takes one last player when eliminated" value={enableBoy} onChange={setEnableBoy} color="#3b82f6" />
+          <Text style={styles.sectionTitle}>{t("localSetup.roles")}</Text>
+          <RoleToggle label={t("roles.sheikh")} description={t("localSetup.sheikhDesc")} value={enableSheikh} onChange={setEnableSheikh} color="#f59e0b" />
+          <RoleToggle label={t("roles.girl")} description={t("localSetup.girlDesc")} value={enableGirl} onChange={setEnableGirl} color="#ec4899" />
+          <RoleToggle label={t("roles.boy")} description={t("localSetup.boyDesc")} value={enableBoy} onChange={setEnableBoy} color="#3b82f6" />
         </View>
 
         {/* Discussion duration */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Discussion Time</Text>
+          <Text style={styles.sectionTitle}>{t("localSetup.discussionTime")}</Text>
           <View style={styles.stepper}>
             <Pressable
               style={[styles.stepBtn, discussionDuration <= MIN_DISCUSSION && styles.stepBtnDisabled]}
@@ -211,11 +213,11 @@ export function LocalSetupScreen({ navigation }: Props) {
           activeOpacity={0.85}
           accessibilityLabel="Start local game"
         >
-          <Text style={styles.startText}>Start Game</Text>
+          <Text style={styles.startText}>{t("localSetup.startGame")}</Text>
         </TouchableOpacity>
 
         {!allNamesFilled && (
-          <Text style={styles.hint}>Fill in all player names to start</Text>
+          <Text style={styles.hint}>{t("localSetup.fillNames")}</Text>
         )}
       </ScrollView>
     </KeyboardAvoidingView>

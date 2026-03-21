@@ -14,6 +14,7 @@ import { colors, spacing, fontSize } from "../theme";
 import { QRCodeView } from "../components/QRCode";
 import { startDiscovery, type DiscoveredHost } from "../lan/discovery";
 import { LanAdapter } from "../adapters/lan-adapter";
+import { useTranslation } from "react-i18next";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -26,6 +27,7 @@ interface HostingState {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export function LanBrowserScreen() {
+  const { t } = useTranslation();
   const [hosting, setHosting] = useState<HostingState | null>(null);
   const [discovered, setDiscovered] = useState<DiscoveredHost[]>([]);
   const [manualAddress, setManualAddress] = useState("");
@@ -142,7 +144,7 @@ export function LanBrowserScreen() {
   };
 
   const handleScanQR = () => {
-    Alert.alert("Coming Soon", "QR code scanning requires a camera native module (expo-camera).");
+    Alert.alert(t("lan.comingSoon"), t("lan.qrHint"));
   };
 
   // ─── Render ──────────────────────────────────────────────────────────────────
@@ -151,23 +153,23 @@ export function LanBrowserScreen() {
     <View style={commonStyles.screen}>
       <View style={{ backgroundColor: "#FFA500", padding: 8, alignItems: "center" }}>
         <Text style={{ color: "#000", fontWeight: "bold" }}>
-          Experimental - LAN networking not yet implemented
+          {t("lan.experimental")}
         </Text>
       </View>
       <View style={styles.header}>
-        <Text style={styles.title}>LAN Game</Text>
-        <Text style={styles.subtitle}>Play on the same Wi-Fi network</Text>
+        <Text style={styles.title}>{t("lan.title")}</Text>
+        <Text style={styles.subtitle}>{t("lan.subtitle")}</Text>
       </View>
 
       {/* Display name input */}
       {!hosting && (
         <View style={styles.section}>
-          <Text style={styles.label}>Your Name</Text>
+          <Text style={styles.label}>{t("lan.yourName")}</Text>
           <TextInput
             style={styles.input}
             value={displayName}
             onChangeText={setDisplayName}
-            placeholder="Enter your display name"
+            placeholder={t("lan.enterName")}
             placeholderTextColor={colors.textMuted}
             maxLength={24}
           />
@@ -178,14 +180,14 @@ export function LanBrowserScreen() {
       {hosting ? (
         <View style={[commonStyles.frostedCard, styles.section]}>
           <View style={styles.hostingHeader}>
-            <Text style={styles.sectionTitle}>Hosting</Text>
+            <Text style={styles.sectionTitle}>{t("lan.hosting")}</Text>
             <TouchableOpacity onPress={handleStopHosting} style={styles.stopButton}>
-              <Text style={styles.stopButtonText}>Stop</Text>
+              <Text style={styles.stopButtonText}>{t("lan.stop")}</Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.roomCodeRow}>
-            <Text style={styles.roomCodeLabel}>Room Code</Text>
+            <Text style={styles.roomCodeLabel}>{t("lan.roomCode")}</Text>
             <Text style={styles.roomCode}>{hosting.roomCode}</Text>
           </View>
 
@@ -194,7 +196,7 @@ export function LanBrowserScreen() {
           </View>
 
           <Text style={styles.playerCount}>
-            {hosting.playerCount} player{hosting.playerCount !== 1 ? "s" : ""} connected
+            {t("lan.playersConnected", { count: hosting.playerCount })}
           </Text>
 
           <TouchableOpacity
@@ -203,14 +205,14 @@ export function LanBrowserScreen() {
             disabled={hosting.playerCount < 4}
           >
             <Text style={styles.primaryButtonText}>
-              {hosting.playerCount < 4 ? `Need ${4 - hosting.playerCount} more` : "Start Game"}
+              {hosting.playerCount < 4 ? t("lan.needMore", { count: 4 - hosting.playerCount }) : t("lobby.startGame")}
             </Text>
           </TouchableOpacity>
         </View>
       ) : (
         <View style={styles.section}>
           <TouchableOpacity style={styles.primaryButton} onPress={handleHostGame}>
-            <Text style={styles.primaryButtonText}>Host a Game</Text>
+            <Text style={styles.primaryButtonText}>{t("lan.hostGame")}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -219,14 +221,14 @@ export function LanBrowserScreen() {
       {!hosting && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>
-            Nearby Games{discovered.length > 0 ? ` (${discovered.length})` : ""}
+            {discovered.length > 0 ? t("lan.nearbyGamesCount", { count: discovered.length }) : t("lan.nearbyGames")}
           </Text>
 
           {discovered.length === 0 ? (
             <View style={[commonStyles.frostedCard, styles.emptyCard]}>
-              <Text style={styles.emptyText}>No games found on this network</Text>
+              <Text style={styles.emptyText}>{t("lan.noGames")}</Text>
               <Text style={styles.emptyHint}>
-                Discovery requires react-native-zeroconf (not available in Expo Go)
+                {t("lan.discoveryHint")}
               </Text>
             </View>
           ) : (
@@ -248,7 +250,7 @@ export function LanBrowserScreen() {
                   {joining ? (
                     <ActivityIndicator color={colors.primary} />
                   ) : (
-                    <Text style={styles.joinText}>Join</Text>
+                    <Text style={styles.joinText}>{t("lan.join")}</Text>
                   )}
                 </TouchableOpacity>
               )}
@@ -261,13 +263,13 @@ export function LanBrowserScreen() {
       {/* ── Manual join ── */}
       {!hosting && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Join Manually</Text>
+          <Text style={styles.sectionTitle}>{t("lan.joinManually")}</Text>
           <View style={styles.manualRow}>
             <TextInput
               style={[styles.input, styles.manualInput]}
               value={manualAddress}
               onChangeText={setManualAddress}
-              placeholder="192.168.1.5  or  192.168.1.5:7890"
+              placeholder={t("lan.addressPlaceholder")}
               placeholderTextColor={colors.textMuted}
               keyboardType="url"
               autoCapitalize="none"
@@ -280,13 +282,13 @@ export function LanBrowserScreen() {
               {joining ? (
                 <ActivityIndicator color={colors.textPrimary} size="small" />
               ) : (
-                <Text style={styles.primaryButtonText}>Join</Text>
+                <Text style={styles.primaryButtonText}>{t("lan.join")}</Text>
               )}
             </TouchableOpacity>
           </View>
 
           <TouchableOpacity style={styles.secondaryButton} onPress={handleScanQR}>
-            <Text style={styles.secondaryButtonText}>Scan QR Code</Text>
+            <Text style={styles.secondaryButtonText}>{t("lan.scanQR")}</Text>
           </TouchableOpacity>
         </View>
       )}

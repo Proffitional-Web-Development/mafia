@@ -25,7 +25,9 @@
     "alive": "Alive",
     "round": "Round {number}",
     "players": "Players",
-    "settings": "Settings"
+    "settings": "Settings",
+    "error": "Error",
+    "networkError": "Network error. Please try again."
   },
   "home": {
     "title": "Mafia Game",
@@ -34,7 +36,8 @@
     "description": "Authentication is required to access gameplay features.",
     "goToGame": "Go to Game",
     "completeProfile": "Complete Profile",
-    "signInOrSignUp": "Sign In / Sign Up"
+    "signInOrSignUp": "Sign In / Sign Up",
+    "subtitle": "The Party Game"
   },
   "auth": {
     "signIn": "Sign in",
@@ -45,7 +48,87 @@
     "username": "Username",
     "password": "Password",
     "authenticationFailed": "Authentication failed.",
-    "googleSignInFailed": "Google sign in failed."
+    "googleSignInFailed": "Google sign in failed.",
+    "title": "MAFIA",
+    "subtitle": "Sign in to play",
+    "usernameRequired": "Username and password are required.",
+    "notWired": "Auth not yet wired."
+  },
+  "join": {
+    "title": "Join Room",
+    "enterCode": "Enter Room Code",
+    "askHost": "Ask the host for the 6-character code",
+    "codePlaceholder": "ABC123",
+    "invalidCode": "Please enter a 6-character room code.",
+    "browsePublic": "Browse Public Rooms",
+    "comingSoon": "Coming soon",
+    "players": "players",
+    "by": "by {{name}}",
+    "roomNotFound": "Room not found.",
+    "roomFull": "Room is full.",
+    "joinButton": "Join Room"
+  },
+  "lobby": {
+    "roomCode": "Room Code",
+    "tapToCopy": "Tap to copy and share",
+    "copied": "Copied!",
+    "copiedMessage": "Room code {{code}} copied to clipboard.",
+    "playersCount": "Players ({{count}})",
+    "roomSettings": "Room Settings",
+    "discussionTime": "Discussion Time",
+    "seconds": "s",
+    "maxPlayers": "Max Players",
+    "enabledRoles": "Enabled Roles",
+    "needMore": "Need {{count}} more player(s)",
+    "leaveRoom": "Leave Room",
+    "leaveConfirm": "Are you sure you want to leave?",
+    "startGame": "Start Game"
+  },
+  "localSetup": {
+    "title": "Local Game",
+    "subtitle": "Pass the phone to play",
+    "players": "Players",
+    "playerNames": "Player Names",
+    "playerN": "Player {{n}}",
+    "roles": "Roles",
+    "sheikhDesc": "Investigates a player each night",
+    "girlDesc": "Protects a player each night",
+    "boyDesc": "Takes one last player when eliminated",
+    "discussionTime": "Discussion Time",
+    "startGame": "Start Game",
+    "fillNames": "Fill in all player names to start"
+  },
+  "lan": {
+    "title": "LAN Game",
+    "subtitle": "Play on the same Wi-Fi network",
+    "yourName": "Your Name",
+    "enterName": "Enter your display name",
+    "hosting": "Hosting",
+    "stop": "Stop",
+    "roomCode": "Room Code",
+    "playersConnected": "{{count}} player(s) connected",
+    "needMore": "Need {{count}} more",
+    "hostGame": "Host a Game",
+    "nearbyGames": "Nearby Games",
+    "nearbyGamesCount": "Nearby Games ({{count}})",
+    "noGames": "No games found on this network",
+    "discoveryHint": "Discovery requires react-native-zeroconf (not available in Expo Go)",
+    "joinManually": "Join Manually",
+    "addressPlaceholder": "192.168.1.5  or  192.168.1.5:7890",
+    "scanQR": "Scan QR Code",
+    "experimental": "Experimental — LAN networking not yet implemented",
+    "join": "Join",
+    "comingSoon": "Coming Soon",
+    "qrHint": "QR code scanning requires a camera native module."
+  },
+  "modes": {
+    "online": "Online",
+    "onlineDesc": "Play with friends anywhere via the internet",
+    "lan": "LAN",
+    "lanDesc": "Play on the same Wi-Fi network",
+    "local": "Local",
+    "localDesc": "Pass-and-play on a single device",
+    "chooseMode": "Choose Mode"
   },
   "onboarding": {
     "title": "Complete your profile",
@@ -566,7 +649,13 @@
     "saved": "Changes saved",
     "discardPrompt": "You have unsaved changes. Discard?",
     "discard": "Discard",
-    "stay": "Stay"
+    "stay": "Stay",
+    "save": "Save",
+    "edit": "Edit",
+    "audio": "Audio",
+    "notifications": "Notifications",
+    "signOut": "Sign Out",
+    "initialsV1": "Initials (v1)"
   },
   "reactions": {
     "pickEmoji": "React",

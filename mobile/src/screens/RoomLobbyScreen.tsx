@@ -20,10 +20,12 @@ import { ShareButton } from "../components/ShareButton";
 import { useAdapter } from "../providers/AdapterProvider";
 import { useAdapterManager } from "../providers/AdapterManager";
 import type { PlayerInfo, RoomInfo } from "../adapters/types";
+import { useTranslation } from "react-i18next";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RoomLobby">;
 
 export function RoomLobbyScreen({ navigation, route }: Props) {
+  const { t } = useTranslation();
   const { roomId, mode } = route.params;
   const adapter = useAdapter();
   const { clearAdapter } = useAdapterManager();
@@ -67,7 +69,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
 
   function handleCopyCode() {
     Clipboard.setString(roomCode);
-    Alert.alert("Copied!", `Room code ${roomCode} copied to clipboard.`);
+    Alert.alert(t("lobby.copied"), t("lobby.copiedMessage", { code: roomCode }));
   }
 
   async function handleStartGame() {
@@ -76,13 +78,13 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
       await adapter.startGame();
       navigation.replace("Game", { gameId: roomId, mode });
     } catch (err) {
-      Alert.alert("Error", err instanceof Error ? err.message : "Failed to start game.");
+      Alert.alert(t("common.error"), err instanceof Error ? err.message : t("common.networkError"));
     }
   }
 
   function handleLeave() {
-    Alert.alert("Leave Room", "Are you sure you want to leave?", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("lobby.leaveRoom"), t("lobby.leaveConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
         text: "Leave",
         style: "destructive",
@@ -106,7 +108,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
     try {
       await adapter.updateSettings({ [key]: value });
     } catch (err) {
-      Alert.alert("Error", err instanceof Error ? err.message : "Failed to update setting.");
+      Alert.alert(t("common.error"), err instanceof Error ? err.message : t("common.networkError"));
     }
   }
 
@@ -118,7 +120,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
       >
         {/* Room code hero */}
         <View style={styles.heroSection}>
-          <Text style={styles.heroLabel}>Room Code</Text>
+          <Text style={styles.heroLabel}>{t("lobby.roomCode")}</Text>
           <Pressable
             style={styles.codeRow}
             onPress={handleCopyCode}
@@ -128,14 +130,14 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
             <Text style={styles.codeText}>{roomCode}</Text>
             <Text style={styles.copyIcon}>⎘</Text>
           </Pressable>
-          <Text style={styles.copyHint}>Tap to copy and share</Text>
+          <Text style={styles.copyHint}>{t("lobby.tapToCopy")}</Text>
           <ShareButton roomCode={roomCode} />
         </View>
 
         {/* Players */}
         <View style={[commonStyles.frostedCard, styles.section]}>
           <Text style={styles.sectionTitle}>
-            Players ({players.length}/{settings.maxPlayers})
+            {t("lobby.playersCount", { count: players.length })} / {settings.maxPlayers}
           </Text>
           <PlayerList players={componentPlayers} currentUserId={myPlayerId ?? undefined} />
         </View>
@@ -143,14 +145,14 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
         {/* Settings — owner only */}
         {isOwner && (
           <View style={[commonStyles.frostedCard, styles.section]}>
-            <Text style={styles.sectionTitle}>Room Settings</Text>
+            <Text style={styles.sectionTitle}>{t("lobby.roomSettings")}</Text>
 
             {/* Discussion Duration */}
             <View style={styles.settingRow}>
               <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>Discussion Time</Text>
+                <Text style={styles.settingLabel}>{t("lobby.discussionTime")}</Text>
                 <Text style={styles.settingValue}>
-                  {settings.discussionDuration}s
+                  {settings.discussionDuration}{t("lobby.seconds")}
                 </Text>
               </View>
               <View style={styles.durationBtns}>
@@ -173,7 +175,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
                           styles.durationBtnTextActive,
                       ]}
                     >
-                      {secs}s
+                      {secs}{t("lobby.seconds")}
                     </Text>
                   </Pressable>
                 ))}
@@ -183,7 +185,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
             {/* Max Players */}
             <View style={styles.settingRow}>
               <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>Max Players</Text>
+                <Text style={styles.settingLabel}>{t("lobby.maxPlayers")}</Text>
                 <Text style={styles.settingValue}>{settings.maxPlayers}</Text>
               </View>
               <View style={styles.durationBtns}>
@@ -213,17 +215,17 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
             </View>
 
             <View style={styles.divider} />
-            <Text style={styles.subsectionTitle}>Enabled Roles</Text>
+            <Text style={styles.subsectionTitle}>{t("lobby.enabledRoles")}</Text>
 
             {(
               [
-                { key: "enableSheikh", label: "Sheikh" },
-                { key: "enableGirl", label: "Girl" },
-                { key: "enableBoy", label: "Boy" },
-              ] as { key: keyof RoomSettings; label: string }[]
-            ).map(({ key, label }) => (
+                { key: "enableSheikh", labelKey: "roles.sheikh" },
+                { key: "enableGirl", labelKey: "roles.girl" },
+                { key: "enableBoy", labelKey: "roles.boy" },
+              ] as { key: keyof RoomSettings; labelKey: string }[]
+            ).map(({ key, labelKey }) => (
               <View key={key} style={styles.toggleRow}>
-                <Text style={styles.settingLabel}>{label}</Text>
+                <Text style={styles.settingLabel}>{t(labelKey)}</Text>
                 <Switch
                   value={settings[key] as boolean}
                   onValueChange={(v) => updateSetting(key, v)}
@@ -232,7 +234,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
                     true: colors.primary,
                   }}
                   thumbColor={colors.textPrimary}
-                  accessibilityLabel={`Toggle ${label}`}
+                  accessibilityLabel={`Toggle ${t(labelKey)}`}
                 />
               </View>
             ))}
@@ -258,7 +260,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
               }
             >
               <Text style={styles.startBtnText}>
-                {canStart ? "Start Game" : `Need ${4 - players.length} more player(s)`}
+                {canStart ? t("lobby.startGame") : t("lobby.needMore", { count: 4 - players.length })}
               </Text>
             </Pressable>
           )}
@@ -271,7 +273,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
             accessibilityRole="button"
             accessibilityLabel="Leave room"
           >
-            <Text style={styles.leaveBtnText}>Leave Room</Text>
+            <Text style={styles.leaveBtnText}>{t("lobby.leaveRoom")}</Text>
           </Pressable>
         </View>
       </ScrollView>

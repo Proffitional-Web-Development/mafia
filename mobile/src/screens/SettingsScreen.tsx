@@ -93,7 +93,7 @@ export function SettingsScreen() {
           </View>
           {editingName ? (
             <TouchableOpacity style={styles.editBtn} onPress={handleSaveName} activeOpacity={0.8}>
-              <Text style={styles.editBtnText}>Save</Text>
+              <Text style={styles.editBtnText}>{t("settings.save")}</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
@@ -101,14 +101,14 @@ export function SettingsScreen() {
               onPress={() => { setDraftName(displayName); setEditingName(true); }}
               activeOpacity={0.8}
             >
-              <Text style={styles.editBtnText}>Edit</Text>
+              <Text style={styles.editBtnText}>{t("settings.edit")}</Text>
             </TouchableOpacity>
           )}
         </Row>
         <Divider />
         <Row>
           <Text style={styles.rowLabel}>{t("settings.profile.avatar")}</Text>
-          <Text style={styles.rowMeta}>Initials (v1)</Text>
+          <Text style={styles.rowMeta}>{t("settings.initialsV1")}</Text>
         </Row>
       </FrostedCard>
 
@@ -141,7 +141,7 @@ export function SettingsScreen() {
       <SectionHeader label={t("settings.preferences.title")} />
       <FrostedCard>
         <Row>
-          <Text style={styles.rowLabel}>Audio</Text>
+          <Text style={styles.rowLabel}>{t("settings.audio")}</Text>
           <Switch
             value={audioEnabled}
             onValueChange={setAudioEnabled}
@@ -151,7 +151,7 @@ export function SettingsScreen() {
         </Row>
         <Divider />
         <Row>
-          <Text style={styles.rowLabel}>Notifications</Text>
+          <Text style={styles.rowLabel}>{t("settings.notifications")}</Text>
           <Switch
             value={notificationsEnabled}
             onValueChange={setNotificationsEnabled}
@@ -163,7 +163,7 @@ export function SettingsScreen() {
 
       {/* Sign out */}
       <TouchableOpacity style={styles.signOutBtn} onPress={handleSignOut} activeOpacity={0.8}>
-        <Text style={styles.signOutText}>Sign Out</Text>
+        <Text style={styles.signOutText}>{t("settings.signOut")}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

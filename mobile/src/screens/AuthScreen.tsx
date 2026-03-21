@@ -17,10 +17,12 @@ import {
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { colors, fontSize, spacing } from "../theme";
+import { useTranslation } from "react-i18next";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Auth">;
 
 export function AuthScreen({ navigation: _navigation }: Props) {
+  const { t } = useTranslation();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +30,7 @@ export function AuthScreen({ navigation: _navigation }: Props) {
 
   async function handleSignIn() {
     if (!username.trim() || !password.trim()) {
-      setError("Username and password are required.");
+      setError(t("auth.usernameRequired"));
       return;
     }
 
@@ -47,7 +49,7 @@ export function AuthScreen({ navigation: _navigation }: Props) {
       //
       // On success, useConvexAuth().isAuthenticated becomes true, and SplashScreen
       // (or the auth gate in RootNavigator) will redirect to Home.
-      throw new Error("Auth not yet wired.");
+      throw new Error(t("auth.notWired"));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Sign in failed.";
       setError(msg);
@@ -62,13 +64,13 @@ export function AuthScreen({ navigation: _navigation }: Props) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.container}>
-        <Text style={styles.title}>MAFIA</Text>
-        <Text style={styles.subtitle}>Sign in to play</Text>
+        <Text style={styles.title}>{t("auth.title")}</Text>
+        <Text style={styles.subtitle}>{t("auth.subtitle")}</Text>
 
         <View style={styles.form}>
           <TextInput
             style={styles.input}
-            placeholder="Username"
+            placeholder={t("auth.username")}
             placeholderTextColor={colors.textMuted}
             value={username}
             onChangeText={setUsername}
@@ -80,7 +82,7 @@ export function AuthScreen({ navigation: _navigation }: Props) {
 
           <TextInput
             style={styles.input}
-            placeholder="Password"
+            placeholder={t("auth.password")}
             placeholderTextColor={colors.textMuted}
             value={password}
             onChangeText={setPassword}
@@ -104,7 +106,7 @@ export function AuthScreen({ navigation: _navigation }: Props) {
             {loading ? (
               <ActivityIndicator color={colors.textPrimary} />
             ) : (
-              <Text style={styles.buttonText}>Sign In</Text>
+              <Text style={styles.buttonText}>{t("auth.signIn")}</Text>
             )}
           </Pressable>
         </View>

@@ -17,10 +17,12 @@ import { commonStyles } from "../lib/styles";
 import { useAdapterManager } from "../providers/AdapterManager";
 import { OnlineAdapter } from "../adapters/online-adapter";
 import { convex } from "../lib/convex";
+import { useTranslation } from "react-i18next";
 
 type Props = NativeStackScreenProps<RootStackParamList, "JoinRoom">;
 
 export function JoinRoomScreen({ navigation, route }: Props) {
+  const { t } = useTranslation();
   const mode = route.params?.mode ?? "online";
   const [code, setCode] = useState("");
   const [joining, setJoining] = useState(false);
@@ -36,7 +38,7 @@ export function JoinRoomScreen({ navigation, route }: Props) {
 
   async function handleJoin() {
     if (code.length < 6) {
-      setError("Please enter a 6-character room code.");
+      setError(t("join.invalidCode"));
       return;
     }
     setJoining(true);
@@ -76,21 +78,21 @@ export function JoinRoomScreen({ navigation, route }: Props) {
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
-            <Text style={styles.backText}>‹ Back</Text>
+            <Text style={styles.backText}>‹ {t("common.back")}</Text>
           </Pressable>
-          <Text style={styles.title}>Join Room</Text>
+          <Text style={styles.title}>{t("join.title")}</Text>
         </View>
 
         {/* Code entry card */}
         <View style={[commonStyles.frostedCard, styles.card]}>
-          <Text style={styles.cardTitle}>Enter Room Code</Text>
-          <Text style={styles.cardSubtitle}>Ask the host for the 6-character code</Text>
+          <Text style={styles.cardTitle}>{t("join.enterCode")}</Text>
+          <Text style={styles.cardSubtitle}>{t("join.askHost")}</Text>
           <TextInput
             ref={inputRef}
             style={[styles.codeInput, error ? styles.codeInputError : null]}
             value={code}
             onChangeText={handleCodeChange}
-            placeholder="ABC123"
+            placeholder={t("join.codePlaceholder")}
             placeholderTextColor={colors.textMuted}
             autoCapitalize="characters"
             autoCorrect={false}
@@ -116,7 +118,7 @@ export function JoinRoomScreen({ navigation, route }: Props) {
             {joining ? (
               <ActivityIndicator color={colors.textPrimary} />
             ) : (
-              <Text style={styles.joinBtnText}>Join Room</Text>
+              <Text style={styles.joinBtnText}>{t("join.joinButton")}</Text>
             )}
           </Pressable>
         </View>
@@ -124,8 +126,8 @@ export function JoinRoomScreen({ navigation, route }: Props) {
         {/* Browse public rooms (online mode only) */}
         {mode === "online" && (
           <View style={styles.browseSection}>
-            <Text style={styles.sectionTitle}>Browse Public Rooms</Text>
-            <Text style={styles.comingSoon}>Coming soon</Text>
+            <Text style={styles.sectionTitle}>{t("join.browsePublic")}</Text>
+            <Text style={styles.comingSoon}>{t("join.comingSoon")}</Text>
           </View>
         )}
       </ScrollView>

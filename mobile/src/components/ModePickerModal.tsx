@@ -8,36 +8,16 @@ import {
 } from "react-native";
 import { colors, spacing, fontSize } from "../theme";
 import { commonStyles } from "../lib/styles";
+import { useTranslation } from "react-i18next";
 
 export type GameMode = "online" | "lan" | "local";
 
 interface ModeOption {
   mode: GameMode;
-  label: string;
-  description: string;
+  labelKey: string;
+  descKey: string;
   icon: string;
 }
-
-const MODES: ModeOption[] = [
-  {
-    mode: "online",
-    label: "Online",
-    description: "Play with friends anywhere via the internet",
-    icon: "🌐",
-  },
-  {
-    mode: "lan",
-    label: "LAN",
-    description: "Play on the same Wi-Fi network",
-    icon: "📡",
-  },
-  {
-    mode: "local",
-    label: "Local",
-    description: "Pass-and-play on a single device",
-    icon: "📱",
-  },
-];
 
 interface Props {
   visible: boolean;
@@ -50,8 +30,33 @@ export function ModePickerModal({
   visible,
   onClose,
   onSelect,
-  title = "Choose Mode",
+  title,
 }: Props) {
+  const { t } = useTranslation();
+
+  const MODES: ModeOption[] = [
+    {
+      mode: "online",
+      labelKey: "modes.online",
+      descKey: "modes.onlineDesc",
+      icon: "🌐",
+    },
+    {
+      mode: "lan",
+      labelKey: "modes.lan",
+      descKey: "modes.lanDesc",
+      icon: "📡",
+    },
+    {
+      mode: "local",
+      labelKey: "modes.local",
+      descKey: "modes.localDesc",
+      icon: "📱",
+    },
+  ];
+
+  const modalTitle = title ?? t("modes.chooseMode");
+
   return (
     <Modal
       visible={visible}
@@ -63,7 +68,7 @@ export function ModePickerModal({
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
             <View style={[commonStyles.frostedCard, styles.sheet]}>
-              <Text style={styles.title}>{title}</Text>
+              <Text style={styles.title}>{modalTitle}</Text>
               {MODES.map((option) => (
                 <Pressable
                   key={option.mode}
@@ -73,12 +78,12 @@ export function ModePickerModal({
                   ]}
                   onPress={() => onSelect(option.mode)}
                   accessibilityRole="button"
-                  accessibilityLabel={`${option.label}: ${option.description}`}
+                  accessibilityLabel={`${t(option.labelKey)}: ${t(option.descKey)}`}
                 >
                   <Text style={styles.optionIcon}>{option.icon}</Text>
                   <View style={styles.optionText}>
-                    <Text style={styles.optionLabel}>{option.label}</Text>
-                    <Text style={styles.optionDesc}>{option.description}</Text>
+                    <Text style={styles.optionLabel}>{t(option.labelKey)}</Text>
+                    <Text style={styles.optionDesc}>{t(option.descKey)}</Text>
                   </View>
                   <Text style={styles.chevron}>›</Text>
                 </Pressable>
@@ -87,9 +92,9 @@ export function ModePickerModal({
                 style={styles.cancelBtn}
                 onPress={onClose}
                 accessibilityRole="button"
-                accessibilityLabel="Cancel"
+                accessibilityLabel={t("common.cancel")}
               >
-                <Text style={styles.cancelText}>Cancel</Text>
+                <Text style={styles.cancelText}>{t("common.cancel")}</Text>
               </Pressable>
             </View>
           </TouchableWithoutFeedback>
