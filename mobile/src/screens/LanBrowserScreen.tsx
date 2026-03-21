@@ -12,6 +12,7 @@ import {
 import { commonStyles } from "../lib/styles";
 import { colors, spacing, fontSize } from "../theme";
 import { QRCodeView } from "../components/QRCode";
+import { QRScannerModal } from "../components/QRScannerModal";
 import { startDiscovery, publishService, type DiscoveredHost } from "../lan/discovery";
 import { LanAdapter } from "../adapters/lan-adapter";
 import { useTranslation } from "react-i18next";
@@ -33,6 +34,7 @@ export function LanBrowserScreen() {
   const [manualAddress, setManualAddress] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [joining, setJoining] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const adapterRef = useRef<LanAdapter | null>(null);
   const unpublishRef = useRef<(() => void) | null>(null);
 
@@ -153,13 +155,37 @@ export function LanBrowserScreen() {
   };
 
   const handleScanQR = () => {
-    Alert.alert(t("lan.comingSoon"), t("lan.qrHint"));
+    setShowScanner(true);
+  };
+
+  const handleQRScanned = (data: string) => {
+    // QR data is the room code (e.g. "A1B2"); populate the manual address field
+    // so the user can review and tap Join, or auto-join if a match is discovered.
+    const roomCode = data.trim().toUpperCase();
+    const match = discovered.find((h) => h.roomCode === roomCode);
+    if (match) {
+      handleJoinHost(match);
+    } else {
+      // Fall back to manual address entry — pre-fill with the room code so the
+      // user knows what was scanned (they may still need to type the IP if the
+      // host is not yet discovered via mDNS).
+      setManualAddress(roomCode);
+      Alert.alert(
+        t("lan.scanQR"),
+        t("lan.qrScannedHint", { code: roomCode }),
+      );
+    }
   };
 
   // ─── Render ──────────────────────────────────────────────────────────────────
 
   return (
     <View style={commonStyles.screen}>
+      <QRScannerModal
+        visible={showScanner}
+        onClose={() => setShowScanner(false)}
+        onScanned={handleQRScanned}
+      />
       <View style={styles.header}>
         <Text style={styles.title}>{t("lan.title")}</Text>
         <Text style={styles.subtitle}>{t("lan.subtitle")}</Text>

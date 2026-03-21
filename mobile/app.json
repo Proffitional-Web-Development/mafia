@@ -40,7 +40,8 @@
       "expo-localization",
       "expo-secure-store",
       "expo-notifications",
-      "@livekit/react-native-webrtc"
+      "@livekit/react-native-webrtc",
+      "expo-camera"
     ]
   }
 }
