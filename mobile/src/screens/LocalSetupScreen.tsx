@@ -18,6 +18,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { colors, fontSize, spacing } from "../theme";
 import { commonStyles } from "../lib/styles";
+import { useAdapterManager } from "../providers/AdapterManager";
 import { LocalAdapter } from "../adapters/local-adapter";
 
 type Props = NativeStackScreenProps<RootStackParamList, "LocalSetup">;
@@ -35,6 +36,8 @@ export function LocalSetupScreen({ navigation }: Props) {
   const [enableGirl, setEnableGirl] = useState(true);
   const [enableBoy, setEnableBoy] = useState(true);
   const [discussionDuration, setDiscussionDuration] = useState(120);
+
+  const { setAdapter } = useAdapterManager();
 
   const inputRefs = useRef<(TextInput | null)[]>([]);
 
@@ -85,23 +88,12 @@ export function LocalSetupScreen({ navigation }: Props) {
 
   // ── Start game ────────────────────────────────────────────────────────────
 
-  const handleStart = async () => {
+  const handleStartGame = async () => {
     const adapter = new LocalAdapter();
-    await adapter.connect({ mode: "local", playerNames: names.map((n) => n.trim()) });
-    await adapter.createRoom({
-      discussionDuration,
-      maxPlayers: playerCount,
-      enableSheikh,
-      enableGirl,
-      enableBoy,
-      memeLevel: "normal",
-      isPublic: false,
-    });
+    setAdapter(adapter);
+    await adapter.connect({ mode: "local", playerNames: names.slice(0, playerCount) });
     await adapter.startGame();
-
-    // Navigate to Game screen with local mode
-    // The LocalGameController inside GameScreen will detect the adapter and drive the flow.
-    (navigation as any).navigate("LocalGame", { adapter });
+    navigation.navigate("Game", { gameId: "local", mode: "local" });
   };
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -214,7 +206,7 @@ export function LocalSetupScreen({ navigation }: Props) {
         {/* Start button */}
         <TouchableOpacity
           style={[styles.startButton, !canStart && styles.startButtonDisabled]}
-          onPress={handleStart}
+          onPress={handleStartGame}
           disabled={!canStart}
           activeOpacity={0.85}
           accessibilityLabel="Start local game"
