@@ -41,18 +41,29 @@ GestureHandlerRootView
 
 ## 2. Screen Fixes
 
+### Adapter Lifecycle (all modes)
+
+All adapters follow the same lifecycle: `new Adapter(deps)` → `setAdapter(adapter)` → `adapter.connect(config)` → use adapter → `adapter.disconnect()` → `clearAdapter()`.
+
+- `OnlineAdapter(convex)` — `connect()` is a no-op (Convex manages its own connection), but must be called for consistency
+- `LanAdapter` — `connect({ mode: "lan", host: true/false, displayName })` establishes WebSocket or in-process host
+- `LocalAdapter` — `connect({ mode: "local", playerNames })` initializes player states
+
 ### HomeScreen
 
-- On "Create Game" (online mode): instantiate `OnlineAdapter(convex)`, call `setAdapter()`, call `adapter.createRoom()`, navigate to RoomLobby with real `roomId`
-- On "Create Game" (LAN mode): instantiate `LanAdapter`, call `setAdapter()`, navigate to LanBrowser
+- On "Create Game" (online mode): `new OnlineAdapter(convex)` → `setAdapter()` → `adapter.connect({ mode: "online" })` → `adapter.createRoom()` → navigate to RoomLobby with real `roomId`
+- On "Create Game" (LAN mode): navigate to LanBrowser (adapter created there)
 - On "Create Game" (local mode): navigate to LocalSetup (adapter created there)
 - Remove hardcoded "DEMO01" roomId
 
 ### JoinRoomScreen
 
-- On submit: instantiate `OnlineAdapter(convex)`, call `setAdapter()`, call `adapter.joinRoom(code)`, navigate to RoomLobby with real `roomId`
-- Replace `PLACEHOLDER_ROOMS` — either call a query for public rooms or hide the browse section with a "Coming Soon" message
-- Wire error handling for invalid codes
+- On submit: `new OnlineAdapter(convex)` → `setAdapter()` → `adapter.connect({ mode: "online" })` → `adapter.joinRoom(code)` → navigate to RoomLobby with real `roomId`
+- Replace `PLACEHOLDER_ROOMS` — hide browse section with a `t("join.comingSoon")` message
+- Error handling:
+  - Client-side: validate code is 6 alphanumeric chars before calling adapter → show `t("join.invalidCode")` toast
+  - Server rejection (room not found, full, expired): catch adapter error → show `t("join.roomNotFound")` or `t("join.roomFull")` toast
+  - Network error: catch → show `t("common.networkError")` toast
 
 ### RoomLobbyScreen
 
@@ -69,8 +80,11 @@ GestureHandlerRootView
 ### LocalSetupScreen
 
 - Fix navigation: use `"Game"` route instead of `"LocalGame"` (which doesn't exist in `RootStackParamList`)
-- Create adapter via `useAdapterManager().setAdapter(new LocalAdapter())` before navigating
-- Call `adapter.connect({ mode: "local", playerNames })` then `adapter.startGame()` then navigate
+- All logic happens in LocalSetupScreen's "Start Game" button handler:
+  1. `new LocalAdapter()` → `setAdapter(adapter)`
+  2. `adapter.connect({ mode: "local", playerNames })`
+  3. `adapter.startGame()`
+  4. `navigation.navigate("Game", { gameId: "local", mode: "local" })`
 
 ### Navigation Types
 
