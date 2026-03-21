@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   ScrollView,
   View,
@@ -7,9 +7,18 @@ import {
   TouchableOpacity,
   Switch,
   StyleSheet,
+  Alert,
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useAuthActions } from "@convex-dev/auth/react";
+import { useAction, useMutation, useQuery } from "convex/react";
+import { makeFunctionReference } from "convex/server";
 import { colors, fontSize, spacing } from "../theme";
+import { useNavigation } from "@react-navigation/native";
+
+const getCurrentUserRef = makeFunctionReference<"query", Record<string, never>, any>("users:getCurrentUser");
+const updateDisplayNameRef = makeFunctionReference<"mutation", { displayName: string }, any>("users:updateDisplayName");
+const toggleMusicRef = makeFunctionReference<"mutation", { musicEnabled: boolean }, any>("users:toggleMusic");
 
 function SectionHeader({ label }: { label: string }) {
   return <Text style={styles.sectionHeader}>{label}</Text>;
@@ -41,8 +50,13 @@ function Initials({ name }: { name: string }) {
   );
 }
 
-export function SettingsScreen() {
+export function SettingsScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
+  const { signOut } = useAuthActions();
+
+  const user = useQuery(getCurrentUserRef, {});
+  const updateDisplayName = useMutation(updateDisplayNameRef);
+  const toggleMusic = useMutation(toggleMusicRef);
 
   const [displayName, setDisplayName] = useState("You");
   const [editingName, setEditingName] = useState(false);
@@ -50,16 +64,50 @@ export function SettingsScreen() {
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
+  // Sync display name from backend
+  useEffect(() => {
+    if (user?.displayName) {
+      setDisplayName(user.displayName);
+      setDraftName(user.displayName);
+    }
+    if (user?.musicEnabled !== undefined) {
+      setAudioEnabled(user.musicEnabled);
+    }
+  }, [user]);
+
   const currentLang = i18n.language === "ar" ? "ar" : "en";
 
-  const handleSaveName = () => {
+  const handleSaveName = async () => {
     const trimmed = draftName.trim();
-    if (trimmed.length > 0) setDisplayName(trimmed);
+    if (trimmed.length < 3 || trimmed.length > 32) {
+      Alert.alert(t("common.error"), t("auth.usernameRules"));
+      return;
+    }
+    setDisplayName(trimmed);
     setEditingName(false);
+    try {
+      await updateDisplayName({ displayName: trimmed });
+    } catch (err: any) {
+      console.warn("Failed to update display name:", err);
+    }
   };
 
-  const handleSignOut = () => {
-    // Sign-out logic wired via auth hook when real auth is integrated
+  const handleToggleAudio = async (value: boolean) => {
+    setAudioEnabled(value);
+    try {
+      await toggleMusic({ musicEnabled: value });
+    } catch (err: any) {
+      console.warn("Failed to toggle music:", err);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      navigation.reset({ index: 0, routes: [{ name: "Splash" }] });
+    } catch (err: any) {
+      console.warn("Failed to sign out:", err);
+    }
   };
 
   return (
@@ -144,7 +192,7 @@ export function SettingsScreen() {
           <Text style={styles.rowLabel}>{t("settings.audio")}</Text>
           <Switch
             value={audioEnabled}
-            onValueChange={setAudioEnabled}
+            onValueChange={handleToggleAudio}
             trackColor={{ false: colors.surfaceLight, true: colors.primary }}
             thumbColor={colors.textPrimary}
           />
