@@ -5,10 +5,14 @@
  * LanHost instance and communicates with it in-process (zero network overhead
  * for the host's own actions).
  *
- * When `config.host !== true`, the adapter connects via WebSocket to the host
- * device (hostAddress must be provided as "ws://192.168.x.x:PORT").
+ * When `config.host !== true`, the adapter connects via TCP to the host
+ * device using newline-delimited JSON (hostAddress must be provided as
+ * "192.168.x.x" or "192.168.x.x:PORT").
  */
 
+import TcpSocket from "react-native-tcp-socket";
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+type TcpSocketInstance = ReturnType<typeof TcpSocket.createConnection>;
 import type { GameAdapter, ModeConfig, PlayerInfo, ChatMessage, VoteInfo, RoomInfo } from "./types";
 import { GameError } from "./types";
 import type {
@@ -46,7 +50,8 @@ export class LanAdapter implements GameAdapter {
   // ─── State ─────────────────────────────────────────────────────────────────
 
   private host: LanHost | null = null;
-  private socket: WebSocket | null = null;
+  private socket: TcpSocketInstance | null = null;
+  private _recvBuffer = "";
   private config: Extract<ModeConfig, { mode: "lan" }> | null = null;
   private myPlayerId: string | null = null;
   private roomCode: string | null = null;
@@ -255,47 +260,70 @@ export class LanAdapter implements GameAdapter {
 
   private _connectAsClient(config: Extract<ModeConfig, { mode: "lan" }>): Promise<void> {
     this._cleanupSocket();
+    this._recvBuffer = "";
     return new Promise((resolve, reject) => {
-      const address = config.hostAddress ?? `ws://localhost:${DEFAULT_PORT}`;
-      const ws = new WebSocket(address);
-      this.socket = ws;
+      // Parse host and port from hostAddress.
+      // Accepts: "192.168.1.5", "192.168.1.5:7890", "ws://192.168.1.5:7890"
+      let rawAddress = config.hostAddress ?? `localhost:${DEFAULT_PORT}`;
+      // Strip ws:// or wss:// prefix if present
+      rawAddress = rawAddress.replace(/^wss?:\/\//, "");
+      const colonIdx = rawAddress.lastIndexOf(":");
+      let host: string;
+      let port: number;
+      if (colonIdx !== -1) {
+        host = rawAddress.slice(0, colonIdx);
+        port = parseInt(rawAddress.slice(colonIdx + 1), 10) || DEFAULT_PORT;
+      } else {
+        host = rawAddress;
+        port = DEFAULT_PORT;
+      }
 
-      const onOpen = () => {
+      let settled = false;
+
+      const socket = TcpSocket.createConnection({ host, port }, () => {
+        // onConnect callback
         this.isConnected = true;
         this.reconnectAttempt = 0;
         this._resetHostTimeout();
-        ws.send(encodeMessage({ type: "join", displayName: config.displayName }));
-        resolve();
-      };
-
-      const onMessage = (event: MessageEvent) => {
-        this._resetHostTimeout();
-        try {
-          const msg = decodeHostMessage(
-            typeof event.data === "string" ? event.data : event.data.toString(),
-          );
-          this._handleHostMessage(msg);
-        } catch {
-          // ignore malformed
+        socket.write(encodeMessage({ type: "join", displayName: config.displayName }) + "\n");
+        if (!settled) {
+          settled = true;
+          resolve();
         }
-      };
+      });
 
-      const onClose = () => {
+      this.socket = socket;
+
+      socket.on("data", (data: Buffer | string) => {
+        this._resetHostTimeout();
+        this._recvBuffer += typeof data === "string" ? data : data.toString("utf8");
+        const lines = this._recvBuffer.split("\n");
+        // Last element is incomplete (or empty if buffer ended with \n)
+        this._recvBuffer = lines.pop() ?? "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          try {
+            const msg = decodeHostMessage(trimmed);
+            this._handleHostMessage(msg);
+          } catch {
+            // ignore malformed
+          }
+        }
+      });
+
+      socket.on("close", () => {
         this.isConnected = false;
         this._scheduleReconnect();
         this._connectionLostHandlers.forEach((h) => h());
-      };
+      });
 
-      const onError = (err: Event) => {
-        if (!this.isConnected) {
-          reject(new GameError("WS_ERROR", "Could not connect to host"));
+      socket.on("error", (err: Error) => {
+        if (!settled) {
+          settled = true;
+          reject(new GameError("TCP_ERROR", `Could not connect to host: ${err.message}`));
         }
-      };
-
-      ws.addEventListener("open", onOpen);
-      ws.addEventListener("message", onMessage);
-      ws.addEventListener("close", onClose);
-      ws.addEventListener("error", onError);
+      });
     });
   }
 
@@ -385,9 +413,9 @@ export class LanAdapter implements GameAdapter {
       this.host._onRawMessage(this.myPlayerId, encodeMessage(msg));
       return;
     }
-    // Client mode — send over WebSocket
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(encodeMessage(msg));
+    // Client mode — send over TCP
+    if (this.socket && !this.socket.destroyed) {
+      this.socket.write(encodeMessage(msg) + "\n");
       return;
     }
     throw new GameError("NOT_CONNECTED", "Not connected to host");
@@ -397,18 +425,10 @@ export class LanAdapter implements GameAdapter {
 
   private _cleanupSocket(): void {
     if (this.socket) {
-      this.socket.onopen = null;
-      this.socket.onmessage = null;
-      this.socket.onclose = null;
-      this.socket.onerror = null;
-      if (
-        this.socket.readyState === WebSocket.OPEN ||
-        this.socket.readyState === WebSocket.CONNECTING
-      ) {
-        this.socket.close();
-      }
+      this.socket.destroy();
       this.socket = null;
     }
+    this._recvBuffer = "";
   }
 
   private _scheduleReconnect(): void {
