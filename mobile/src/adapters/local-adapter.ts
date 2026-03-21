@@ -59,6 +59,11 @@ export class LocalAdapter implements GameAdapter {
 
   capabilities = { voice: false, push: false, chat: false, reactions: false };
 
+  getMyPlayerId(): string | null {
+    // Local mode is pass-the-phone; there is no single "my player".
+    return null;
+  }
+
   // ── Connection ────────────────────────────────────────────────────────────
 
   async connect(config: Extract<ModeConfig, { mode: "local" }>): Promise<void> {

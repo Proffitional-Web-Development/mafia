@@ -39,6 +39,10 @@ export class LanAdapter implements GameAdapter {
     reactions: true,
   };
 
+  getMyPlayerId(): string | null {
+    return this.myPlayerId;
+  }
+
   // ─── State ─────────────────────────────────────────────────────────────────
 
   private host: LanHost | null = null;
@@ -82,10 +86,7 @@ export class LanAdapter implements GameAdapter {
 
   async disconnect(): Promise<void> {
     this._clearTimers();
-    if (this.socket) {
-      this.socket.close();
-      this.socket = null;
-    }
+    this._cleanupSocket();
     if (this.host) {
       this.host.stop();
       this.host = null;
@@ -253,6 +254,7 @@ export class LanAdapter implements GameAdapter {
   // ─── Private: client setup ──────────────────────────────────────────────────
 
   private _connectAsClient(config: Extract<ModeConfig, { mode: "lan" }>): Promise<void> {
+    this._cleanupSocket();
     return new Promise((resolve, reject) => {
       const address = config.hostAddress ?? `ws://localhost:${DEFAULT_PORT}`;
       const ws = new WebSocket(address);
@@ -393,11 +395,32 @@ export class LanAdapter implements GameAdapter {
 
   // ─── Private: reconnection ──────────────────────────────────────────────────
 
+  private _cleanupSocket(): void {
+    if (this.socket) {
+      this.socket.onopen = null;
+      this.socket.onmessage = null;
+      this.socket.onclose = null;
+      this.socket.onerror = null;
+      if (
+        this.socket.readyState === WebSocket.OPEN ||
+        this.socket.readyState === WebSocket.CONNECTING
+      ) {
+        this.socket.close();
+      }
+      this.socket = null;
+    }
+  }
+
   private _scheduleReconnect(): void {
     if (!this.config || this.config.host) return;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
     const delay = RECONNECT_DELAYS[Math.min(this.reconnectAttempt, RECONNECT_DELAYS.length - 1)]!;
     this.reconnectAttempt++;
     this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
       this._connectAsClient(this.config!).catch(() => this._scheduleReconnect());
     }, delay);
   }

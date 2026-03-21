@@ -141,6 +141,10 @@ export interface GameAdapter {
   subscribeVotes(cb: (votes: VoteInfo[]) => void): () => void;
   subscribeRoom(cb: (room: RoomInfo) => void): () => void;
 
+  // ── Identity ──────────────────────────────────────────────────────────────
+  /** Returns the current player's adapter-level ID, or null if not yet known. */
+  getMyPlayerId(): string | null;
+
   // ── Capabilities ─────────────────────────────────────────────────────────
   capabilities: {
     voice: boolean;

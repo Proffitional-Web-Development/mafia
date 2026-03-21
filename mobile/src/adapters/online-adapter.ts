@@ -33,6 +33,13 @@ export class OnlineAdapter implements GameAdapter {
     reactions: true,
   } as const;
 
+  // TODO: Populate this from Convex auth (viewer query) after connecting.
+  private _myPlayerId: string | null = null;
+
+  getMyPlayerId(): string | null {
+    return this._myPlayerId;
+  }
+
   // ── Connection ────────────────────────────────────────────────────────────
 
   async connect(config: ModeConfig): Promise<void> {
