@@ -12,7 +12,7 @@ import {
 import { commonStyles } from "../lib/styles";
 import { colors, spacing, fontSize } from "../theme";
 import { QRCodeView } from "../components/QRCode";
-import { startDiscovery, type DiscoveredHost } from "../lan/discovery";
+import { startDiscovery, publishService, type DiscoveredHost } from "../lan/discovery";
 import { LanAdapter } from "../adapters/lan-adapter";
 import { useTranslation } from "react-i18next";
 
@@ -34,6 +34,7 @@ export function LanBrowserScreen() {
   const [displayName, setDisplayName] = useState("");
   const [joining, setJoining] = useState(false);
   const adapterRef = useRef<LanAdapter | null>(null);
+  const unpublishRef = useRef<(() => void) | null>(null);
 
   // mDNS discovery
   useEffect(() => {
@@ -65,6 +66,10 @@ export function LanBrowserScreen() {
         setHosting((prev) =>
           prev ? { ...prev, roomCode } : { roomCode, playerCount, adapter },
         );
+        // Publish mDNS service once we have the room code (first call only)
+        if (!unpublishRef.current && room.code) {
+          unpublishRef.current = publishService(name, 7890, room.code);
+        }
       });
 
       const unsubPlayers = adapter.subscribePlayers((players) => {
@@ -77,6 +82,8 @@ export function LanBrowserScreen() {
       adapter.onConnectionLost(() => {
         unsubRoom();
         unsubPlayers();
+        unpublishRef.current?.();
+        unpublishRef.current = null;
         setHosting(null);
       });
 
@@ -96,6 +103,8 @@ export function LanBrowserScreen() {
   };
 
   const handleStopHosting = async () => {
+    unpublishRef.current?.();
+    unpublishRef.current = null;
     await hosting?.adapter.disconnect();
     setHosting(null);
   };
