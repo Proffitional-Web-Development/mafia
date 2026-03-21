@@ -14,22 +14,19 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { colors, spacing, fontSize } from "../theme";
 import { commonStyles } from "../lib/styles";
+import { useAdapterManager } from "../providers/AdapterManager";
+import { OnlineAdapter } from "../adapters/online-adapter";
+import { convex } from "../lib/convex";
 
 type Props = NativeStackScreenProps<RootStackParamList, "JoinRoom">;
-
-// Placeholder public rooms for browse section
-const PLACEHOLDER_ROOMS = [
-  { roomId: "r1", code: "ABC123", ownerUsername: "Alice", playerCount: 3, maxPlayers: 12 },
-  { roomId: "r2", code: "XYZ789", ownerUsername: "Bob", playerCount: 7, maxPlayers: 10 },
-  { roomId: "r3", code: "QRP456", ownerUsername: "Carol", playerCount: 5, maxPlayers: 12 },
-];
 
 export function JoinRoomScreen({ navigation, route }: Props) {
   const mode = route.params?.mode ?? "online";
   const [code, setCode] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<TextInput>(null);
+  const { setAdapter } = useAdapterManager();
 
   function handleCodeChange(text: string) {
     const cleaned = text.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -42,21 +39,24 @@ export function JoinRoomScreen({ navigation, route }: Props) {
       setError("Please enter a 6-character room code.");
       return;
     }
-    setLoading(true);
+    setJoining(true);
     setError(null);
     try {
-      // TODO: call joinRoom Convex mutation
-      // For now navigate with placeholder roomId
-      navigation.replace("RoomLobby", { roomId: code, mode });
+      const adapter = new OnlineAdapter(convex);
+      setAdapter(adapter);
+      await adapter.connect({
+        mode: "online",
+        convexUrl: process.env.EXPO_PUBLIC_CONVEX_URL ?? "",
+        authToken: "",
+      });
+      await adapter.joinRoom(code.trim().toUpperCase());
+      const roomId = adapter.roomId!;
+      navigation.replace("RoomLobby", { roomId, mode });
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to join room.");
     } finally {
-      setLoading(false);
+      setJoining(false);
     }
-  }
-
-  function handleBrowseJoin(roomId: string) {
-    navigation.replace("RoomLobby", { roomId, mode });
   }
 
   return (
@@ -109,11 +109,11 @@ export function JoinRoomScreen({ navigation, route }: Props) {
               pressed && styles.joinBtnPressed,
             ]}
             onPress={handleJoin}
-            disabled={loading || code.length < 6}
+            disabled={joining || code.length < 6}
             accessibilityRole="button"
             accessibilityLabel="Join room"
           >
-            {loading ? (
+            {joining ? (
               <ActivityIndicator color={colors.textPrimary} />
             ) : (
               <Text style={styles.joinBtnText}>Join Room</Text>
@@ -125,31 +125,7 @@ export function JoinRoomScreen({ navigation, route }: Props) {
         {mode === "online" && (
           <View style={styles.browseSection}>
             <Text style={styles.sectionTitle}>Browse Public Rooms</Text>
-            {PLACEHOLDER_ROOMS.map((room) => (
-              <Pressable
-                key={room.roomId}
-                style={({ pressed }) => [
-                  commonStyles.frostedCard,
-                  styles.roomRow,
-                  pressed && styles.roomRowPressed,
-                ]}
-                onPress={() => handleBrowseJoin(room.roomId)}
-                accessibilityRole="button"
-                accessibilityLabel={`Join ${room.ownerUsername}'s room, ${room.playerCount} of ${room.maxPlayers} players`}
-              >
-                <View style={styles.roomInfo}>
-                  <Text style={styles.roomCode}>{room.code}</Text>
-                  <Text style={styles.roomOwner}>by {room.ownerUsername}</Text>
-                </View>
-                <View style={styles.roomMeta}>
-                  <Text style={styles.roomCount}>
-                    {room.playerCount}/{room.maxPlayers}
-                  </Text>
-                  <Text style={styles.roomCountLabel}>players</Text>
-                </View>
-                <Text style={styles.chevron}>›</Text>
-              </Pressable>
-            ))}
+            <Text style={styles.comingSoon}>Coming soon</Text>
           </View>
         )}
       </ScrollView>
@@ -245,43 +221,10 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 1,
   },
-  roomRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    minHeight: 56,
-  },
-  roomRowPressed: {
-    backgroundColor: "rgba(131,17,212,0.1)",
-  },
-  roomInfo: {
-    flex: 1,
-  },
-  roomCode: {
-    color: colors.textPrimary,
-    fontSize: fontSize.md,
-    fontWeight: "700",
-    letterSpacing: 2,
-  },
-  roomOwner: {
-    color: colors.textSecondary,
+  comingSoon: {
+    color: colors.textMuted,
     fontSize: fontSize.sm,
-    marginTop: 2,
-  },
-  roomMeta: {
-    alignItems: "center",
-  },
-  roomCount: {
-    color: colors.textPrimary,
-    fontSize: fontSize.md,
-    fontWeight: "600",
-  },
-  roomCountLabel: {
-    color: colors.textMuted,
-    fontSize: fontSize.xs,
-  },
-  chevron: {
-    color: colors.textMuted,
-    fontSize: 22,
+    textAlign: "center",
+    paddingVertical: spacing.md,
   },
 });
