@@ -12,6 +12,7 @@ import { ChatDrawer } from "../components/game/ChatDrawer";
 import type { ChatMessageData } from "../components/game/ChatMessage";
 import { useAdapter } from "../providers/AdapterProvider";
 import type { GameState, PlayerInfo, ChatMessage, VoteInfo } from "../adapters/types";
+import { usePhaseSounds } from "../audio/usePhaseSounds";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Game">;
 
@@ -59,6 +60,9 @@ export function GameScreen({ route }: Props) {
     ];
     return () => unsubs.forEach((u) => u());
   }, [adapter]);
+
+  // ── Phase sound cues ───────────────────────────────────────────────────────
+  usePhaseSounds(gameState?.phase, gameState?.round, true);
 
   // ── Derived UI data ────────────────────────────────────────────────────────
   const phase = (gameState?.phase ?? "lobby") as GamePhase;
