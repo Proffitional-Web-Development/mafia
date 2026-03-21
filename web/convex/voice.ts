@@ -125,14 +125,14 @@ export const getVoiceToken = action({
     if (!data) throw new ConvexError("Game not found");
     const { game, room, players, userMap } = data;
 
-    if (!room?.voiceEnabled && room?.voiceEnabled !== undefined) {
+    if (!room?.voiceEnabled) {
       throw new ConvexError("Voice chat is disabled for this room");
     }
 
     const player = players.find((p) => p.userId === userId);
     if (!player) throw new ConvexError("Not a player in this game");
 
-    const mutedPlayers: string[] = (game as any).mutedPlayers ?? [];
+    const mutedPlayers: string[] = game.mutedPlayers ?? [];
     const isMutedByOwner = mutedPlayers.includes(player._id);
     const canPublish = getCanPublish(
       game.phase,
@@ -199,7 +199,7 @@ export const mutePlayer = mutation({
     const game = await ctx.db.get(gameId);
     if (!game) throw new ConvexError("Game not found");
 
-    const mutedPlayers: string[] = (game as any).mutedPlayers ?? [];
+    const mutedPlayers: string[] = game.mutedPlayers ?? [];
     const alreadyMuted = mutedPlayers.includes(playerId);
 
     let updated: string[];
@@ -269,12 +269,12 @@ export const syncLivekitPermissions = internalAction({
     if (!data) return;
     const { game, room, players } = data;
 
-    // If voice is explicitly disabled for the room, mute everyone
-    const voiceEnabled = room?.voiceEnabled !== false;
+    // If voice is not explicitly enabled for the room, mute everyone (opt-in model)
+    const voiceEnabled = room?.voiceEnabled === true;
 
     const roomService = getRoomService();
     const livekitRoomName = `mafia-${gameId}`;
-    const mutedPlayers: string[] = (game as any).mutedPlayers ?? [];
+    const mutedPlayers: string[] = game.mutedPlayers ?? [];
 
     for (const player of players) {
       const isMutedByOwner = mutedPlayers.includes(player._id);
