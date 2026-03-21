@@ -47,9 +47,7 @@ export function HomeScreen({ navigation }: Props) {
           Alert.alert(t("common.error"), t("common.networkError"));
         }
       } else if (mode === "lan") {
-        if (__DEV__) {
-          navigation.navigate("LanBrowser");
-        }
+        navigation.navigate("LanBrowser");
       } else {
         navigation.navigate("LocalSetup");
       }

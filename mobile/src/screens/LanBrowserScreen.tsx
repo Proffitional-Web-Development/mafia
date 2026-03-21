@@ -160,11 +160,6 @@ export function LanBrowserScreen() {
 
   return (
     <View style={commonStyles.screen}>
-      <View style={{ backgroundColor: "#FFA500", padding: 8, alignItems: "center" }}>
-        <Text style={{ color: "#000", fontWeight: "bold" }}>
-          {t("lan.experimental")}
-        </Text>
-      </View>
       <View style={styles.header}>
         <Text style={styles.title}>{t("lan.title")}</Text>
         <Text style={styles.subtitle}>{t("lan.subtitle")}</Text>
