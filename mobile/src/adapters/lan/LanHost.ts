@@ -1,13 +1,11 @@
 /**
  * LanHost — runs on the host device and manages the full game lifecycle.
  *
- * Networking TODO:
- *   React Native does not expose a TCP server API out of the box.
- *   The actual socket layer needs a native module (e.g. react-native-tcp-socket).
- *   All game logic below is complete and works against in-memory state.
- *   Wire up `_onRawMessage(playerId, data)` and `_socketSend(playerId, data)`
- *   once the native networking layer is available.
+ * Networking: uses react-native-tcp-socket for the TCP server layer.
+ * Each message is newline-delimited JSON.
  */
+
+import TcpSocket from "react-native-tcp-socket";
 
 import {
   buildRoleList,
@@ -89,6 +87,11 @@ export class LanHost {
   private phaseTimer: ReturnType<typeof setTimeout> | null = null;
   private hostPlayerId: string;
 
+  // ─── TCP server state ────────────────────────────────────────────────────────
+  private _tcpServer: ReturnType<typeof TcpSocket.createServer> | null = null;
+  private _clientSockets: Map<string, ReturnType<typeof TcpSocket.createConnection>> = new Map();
+  private _clientBuffers: Map<string, string> = new Map();
+
   /** Set by networking layer. */
   _socketSend: (playerId: string, data: string) => void = () => {};
   /** Set by networking layer — call when server is ready. */
@@ -122,17 +125,75 @@ export class LanHost {
   }
 
   /**
-   * Start the TCP server.
-   * TODO: Implement with react-native-tcp-socket or similar native module.
+   * Start the TCP server on the given port (default 7890).
+   * Calls `_onServerReady` once the server is listening.
    */
-  start(_port: number): void {
-    console.warn("[LanHost] Networking layer not yet implemented. Call _onRawMessage to drive game logic.");
-    this._onServerReady?.();
+  start(port: number = 7890): void {
+    const server = TcpSocket.createServer((socket) => {
+      const playerId = this._onNewConnection(socket);
+      this._clientSockets.set(playerId, socket as ReturnType<typeof TcpSocket.createConnection>);
+      this._clientBuffers.set(playerId, "");
+
+      socket.on("data", (raw: Buffer | string) => {
+        const chunk = typeof raw === "string" ? raw : raw.toString("utf8");
+        const prev = this._clientBuffers.get(playerId) ?? "";
+        const combined = prev + chunk;
+        const lines = combined.split("\n");
+        // Last element is an incomplete line (or empty string after a trailing \n)
+        this._clientBuffers.set(playerId, lines[lines.length - 1] ?? "");
+        for (let i = 0; i < lines.length - 1; i++) {
+          const line = lines[i]!.trim();
+          if (line.length > 0) {
+            this._onRawMessage(playerId, line);
+          }
+        }
+      });
+
+      socket.on("close", () => {
+        this._clientSockets.delete(playerId);
+        this._clientBuffers.delete(playerId);
+        this._onDisconnect(playerId);
+      });
+
+      socket.on("error", (err: Error) => {
+        console.warn(`[LanHost] Socket error for ${playerId}:`, err.message);
+        socket.destroy();
+      });
+    });
+
+    server.on("error", (err: Error) => {
+      console.error("[LanHost] Server error:", err.message);
+    });
+
+    server.listen({ port, host: "0.0.0.0", reuseAddress: true }, () => {
+      this._onServerReady?.();
+    });
+
+    this._tcpServer = server;
+
+    // Wire _socketSend to write newline-delimited data to the client socket
+    this._socketSend = (playerId: string, data: string) => {
+      const socket = this._clientSockets.get(playerId);
+      if (!socket) return;
+      try {
+        socket.write(data + "\n");
+      } catch (err) {
+        console.warn(`[LanHost] Failed to send to ${playerId}:`, err);
+      }
+    };
   }
 
   stop(): void {
     this._clearPhaseTimer();
-    // TODO: close TCP server
+    for (const socket of this._clientSockets.values()) {
+      try { socket.destroy(); } catch { /* ignore */ }
+    }
+    this._clientSockets.clear();
+    this._clientBuffers.clear();
+    if (this._tcpServer) {
+      this._tcpServer.close();
+      this._tcpServer = null;
+    }
   }
 
   // ─── Entry point from networking layer ──────────────────────────────────────
