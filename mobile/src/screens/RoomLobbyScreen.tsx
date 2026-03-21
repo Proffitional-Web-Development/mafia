@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -14,31 +14,38 @@ import type { RootStackParamList } from "../navigation/types";
 import type { RoomSettings } from "@mafia/engine";
 import { colors, spacing, fontSize } from "../theme";
 import { commonStyles } from "../lib/styles";
-import { PlayerList, type PlayerInfo } from "../components/PlayerList";
+import { PlayerList } from "../components/PlayerList";
+import type { PlayerInfo as ComponentPlayerInfo } from "../components/PlayerList";
 import { ShareButton } from "../components/ShareButton";
+import { useAdapter } from "../providers/AdapterProvider";
+import { useAdapterManager } from "../providers/AdapterManager";
+import type { PlayerInfo, RoomInfo } from "../adapters/types";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RoomLobby">;
 
-// Placeholder data — will be replaced with Convex subscription
-const CURRENT_USER_ID = "u1";
-
-const PLACEHOLDER_PLAYERS: PlayerInfo[] = [
-  { userId: "u1", username: "You", isOwner: true, isAlive: true, joinedAt: Date.now() - 5000 },
-  { userId: "u2", username: "Alice", isOwner: false, isAlive: true, joinedAt: Date.now() - 4000 },
-  { userId: "u3", username: "Bob", isOwner: false, isAlive: true, joinedAt: Date.now() - 3000 },
-];
-
 export function RoomLobbyScreen({ navigation, route }: Props) {
   const { roomId, mode } = route.params;
+  const adapter = useAdapter();
+  const { clearAdapter } = useAdapterManager();
 
-  // Placeholder room code derived from roomId for now
-  const roomCode = roomId.length === 6 ? roomId : "DEMO01";
+  const [room, setRoom] = useState<RoomInfo | null>(null);
+  const [players, setPlayers] = useState<PlayerInfo[]>([]);
 
-  const isOwner = true; // placeholder — compare currentUserId to ownerId
-  const players = PLACEHOLDER_PLAYERS;
+  useEffect(() => {
+    const unsubs = [
+      adapter.subscribeRoom(setRoom),
+      adapter.subscribePlayers(setPlayers),
+    ];
+    return () => unsubs.forEach((u) => u());
+  }, [adapter]);
+
+  const myPlayerId = adapter.getMyPlayerId();
+  const isOwner = room != null && myPlayerId != null && room.ownerId === myPlayerId;
   const canStart = players.length >= 4;
+  const roomCode = room?.code ?? "...";
 
-  const [settings, setSettings] = useState<RoomSettings>({
+  // Derive settings from room — fall back to sensible defaults while loading
+  const settings: RoomSettings = {
     discussionDuration: 120,
     maxPlayers: 12,
     enableSheikh: true,
@@ -46,17 +53,31 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
     enableBoy: true,
     memeLevel: "normal",
     isPublic: false,
-  });
+    ...(room?.settings as Partial<RoomSettings> | undefined),
+  };
+
+  // Map adapter PlayerInfo → PlayerList component's PlayerInfo shape
+  const componentPlayers: ComponentPlayerInfo[] = players.map((p) => ({
+    userId: p.userId,
+    username: p.name,
+    isOwner: p.userId === room?.ownerId,
+    isAlive: p.isAlive,
+    joinedAt: 0,
+  }));
 
   function handleCopyCode() {
     Clipboard.setString(roomCode);
     Alert.alert("Copied!", `Room code ${roomCode} copied to clipboard.`);
   }
 
-  function handleStartGame() {
+  async function handleStartGame() {
     if (!canStart) return;
-    // TODO: call startGame Convex mutation
-    navigation.replace("Game", { gameId: roomId, mode });
+    try {
+      await adapter.startGame();
+      navigation.replace("Game", { gameId: roomId, mode });
+    } catch (err) {
+      Alert.alert("Error", err instanceof Error ? err.message : "Failed to start game.");
+    }
   }
 
   function handleLeave() {
@@ -65,20 +86,28 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
       {
         text: "Leave",
         style: "destructive",
-        onPress: () => {
-          // TODO: call leaveRoom Convex mutation
+        onPress: async () => {
+          try {
+            await adapter.leaveRoom();
+            await clearAdapter();
+          } catch {
+            // best-effort — clear adapter and navigate regardless
+          }
           navigation.replace("Home");
         },
       },
     ]);
   }
 
-  function updateSetting<K extends keyof RoomSettings>(
+  async function updateSetting<K extends keyof RoomSettings>(
     key: K,
     value: RoomSettings[K],
   ) {
-    setSettings((prev) => ({ ...prev, [key]: value }));
-    // TODO: call updateRoomSettings Convex mutation
+    try {
+      await adapter.updateSettings({ [key]: value });
+    } catch (err) {
+      Alert.alert("Error", err instanceof Error ? err.message : "Failed to update setting.");
+    }
   }
 
   return (
@@ -108,7 +137,7 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
           <Text style={styles.sectionTitle}>
             Players ({players.length}/{settings.maxPlayers})
           </Text>
-          <PlayerList players={players} currentUserId={CURRENT_USER_ID} />
+          <PlayerList players={componentPlayers} currentUserId={myPlayerId ?? undefined} />
         </View>
 
         {/* Settings — owner only */}
