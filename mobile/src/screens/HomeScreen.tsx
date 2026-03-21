@@ -29,7 +29,9 @@ export function HomeScreen({ navigation }: Props) {
         // TODO: call createRoom Convex mutation, then navigate with real roomId
         navigation.navigate("RoomLobby", { roomId: "DEMO01", mode });
       } else if (mode === "lan") {
-        navigation.navigate("LanBrowser");
+        if (__DEV__) {
+          navigation.navigate("LanBrowser");
+        }
       } else {
         navigation.navigate("LocalSetup");
       }

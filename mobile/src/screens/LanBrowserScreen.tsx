@@ -149,6 +149,11 @@ export function LanBrowserScreen() {
 
   return (
     <View style={commonStyles.screen}>
+      <View style={{ backgroundColor: "#FFA500", padding: 8, alignItems: "center" }}>
+        <Text style={{ color: "#000", fontWeight: "bold" }}>
+          Experimental - LAN networking not yet implemented
+        </Text>
+      </View>
       <View style={styles.header}>
         <Text style={styles.title}>LAN Game</Text>
         <Text style={styles.subtitle}>Play on the same Wi-Fi network</Text>
