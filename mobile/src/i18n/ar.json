@@ -678,7 +678,8 @@
     "needMore": "تحتاج {{count}} لاعبين إضافيين",
     "leaveRoom": "مغادرة الغرفة",
     "leaveConfirm": "هل أنت متأكد من المغادرة؟",
-    "startGame": "بدء اللعبة"
+    "startGame": "بدء اللعبة",
+    "kickPlayer": "إزالة"
   },
   "localSetup": {
     "title": "لعبة محلية",

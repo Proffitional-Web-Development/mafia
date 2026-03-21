@@ -101,6 +101,14 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
     ]);
   }
 
+  async function handleKick(playerId: string) {
+    try {
+      await adapter.kickPlayer(playerId);
+    } catch (err) {
+      Alert.alert(t("common.error"), err instanceof Error ? err.message : t("common.networkError"));
+    }
+  }
+
   async function updateSetting<K extends keyof RoomSettings>(
     key: K,
     value: RoomSettings[K],
@@ -139,7 +147,11 @@ export function RoomLobbyScreen({ navigation, route }: Props) {
           <Text style={styles.sectionTitle}>
             {t("lobby.playersCount", { count: players.length })} / {settings.maxPlayers}
           </Text>
-          <PlayerList players={componentPlayers} currentUserId={myPlayerId ?? undefined} />
+          <PlayerList
+            players={componentPlayers}
+            currentUserId={myPlayerId ?? undefined}
+            onKick={isOwner ? handleKick : undefined}
+          />
         </View>
 
         {/* Settings — owner only */}

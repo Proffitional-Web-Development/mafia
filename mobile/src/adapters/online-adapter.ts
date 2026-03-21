@@ -43,6 +43,7 @@ const getChatMessagesFn = r<"query">("chat:getChatMessages");
 const getPlayersFn      = r<"query">("players:getPlayers");
 const getPublicVotesFn  = r<"query">("publicVoting:getPublicVotes");
 const getRoomStateFn    = r<"query">("rooms:getRoomState");
+const getCurrentUserFn  = r<"query">("users:getCurrentUser");
 
 // ---------------------------------------------------------------------------
 
@@ -222,12 +223,18 @@ export class OnlineAdapter implements GameAdapter {
     const watch = (this.client as any).watchQuery(getGameStateFn, { gameId: this.gameId });
     const unsubscribe = watch.onUpdate(() => {
       const result = watch.localQueryResult();
+      if (result?.me?.userId && !this._myPlayerId) {
+        this._myPlayerId = result.me.userId as string;
+      }
       if (result?.game) {
         cb(result.game as GameState);
       }
     });
     // Fire immediately if data is already cached
     const cached = watch.localQueryResult();
+    if (cached?.me?.userId && !this._myPlayerId) {
+      this._myPlayerId = cached.me.userId as string;
+    }
     if (cached?.game) cb(cached.game as GameState);
     return unsubscribe;
   }
@@ -272,6 +279,20 @@ export class OnlineAdapter implements GameAdapter {
 
   subscribeRoom(cb: (room: RoomInfo) => void): () => void {
     if (!this.roomId) return () => {};
+
+    // Subscribe to current user so we can populate _myPlayerId for owner detection
+    const userWatch = (this.client as any).watchQuery(getCurrentUserFn, {});
+    const unsubUser = userWatch.onUpdate(() => {
+      const user = userWatch.localQueryResult();
+      if (user?.id && !this._myPlayerId) {
+        this._myPlayerId = user.id as string;
+      }
+    });
+    const cachedUser = userWatch.localQueryResult();
+    if (cachedUser?.id && !this._myPlayerId) {
+      this._myPlayerId = cachedUser.id as string;
+    }
+
     const watch = (this.client as any).watchQuery(getRoomStateFn, { roomId: this.roomId });
     const unsubscribe = watch.onUpdate(() => {
       const result = watch.localQueryResult();
@@ -279,6 +300,9 @@ export class OnlineAdapter implements GameAdapter {
     });
     const cached = watch.localQueryResult();
     if (cached) cb(cached as RoomInfo);
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      unsubUser();
+    };
   }
 }

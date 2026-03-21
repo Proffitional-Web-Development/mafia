@@ -1,4 +1,4 @@
-import { FlatList, View, Text, StyleSheet } from "react-native";
+import { FlatList, View, Text, Pressable, StyleSheet } from "react-native";
 import { colors, spacing, fontSize } from "../theme";
 import { PlayerAvatar } from "./PlayerAvatar";
 
@@ -14,14 +14,17 @@ export interface PlayerInfo {
 interface Props {
   players: PlayerInfo[];
   currentUserId?: string;
+  onKick?: (playerId: string) => void;
 }
 
 function PlayerRow({
   player,
   isCurrentUser,
+  onKick,
 }: {
   player: PlayerInfo;
   isCurrentUser: boolean;
+  onKick?: (playerId: string) => void;
 }) {
   return (
     <View style={styles.row}>
@@ -44,11 +47,22 @@ function PlayerRow({
           </View>
         )}
       </View>
+      {onKick && !player.isOwner && !isCurrentUser && (
+        <Pressable
+          style={({ pressed }) => [styles.kickBtn, pressed && styles.kickBtnPressed]}
+          onPress={() => onKick(player.userId)}
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${player.username}`}
+          hitSlop={8}
+        >
+          <Text style={styles.kickBtnText}>✕</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
 
-export function PlayerList({ players, currentUserId }: Props) {
+export function PlayerList({ players, currentUserId, onKick }: Props) {
   return (
     <FlatList
       data={players}
@@ -57,6 +71,7 @@ export function PlayerList({ players, currentUserId }: Props) {
         <PlayerRow
           player={item}
           isCurrentUser={item.userId === currentUserId}
+          onKick={onKick}
         />
       )}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -113,5 +128,23 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: colors.frostedBorder,
     marginLeft: 44 + spacing.md,
+  },
+  kickBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.error,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  kickBtnPressed: {
+    backgroundColor: "rgba(239,68,68,0.15)",
+  },
+  kickBtnText: {
+    color: colors.error,
+    fontSize: fontSize.sm,
+    fontWeight: "700",
+    lineHeight: 16,
   },
 });

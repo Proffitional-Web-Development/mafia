@@ -85,7 +85,8 @@
     "needMore": "Need {{count}} more player(s)",
     "leaveRoom": "Leave Room",
     "leaveConfirm": "Are you sure you want to leave?",
-    "startGame": "Start Game"
+    "startGame": "Start Game",
+    "kickPlayer": "Remove"
   },
   "localSetup": {
     "title": "Local Game",
