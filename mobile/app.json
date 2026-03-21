@@ -15,7 +15,10 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.mafia.game"
+      "bundleIdentifier": "com.mafia.game",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Mafia uses your microphone for voice chat during games."
+      }
     },
     "android": {
       "package": "com.mafia.game",
@@ -25,6 +28,9 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": [
+        "RECORD_AUDIO"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -33,7 +39,8 @@
     "plugins": [
       "expo-localization",
       "expo-secure-store",
-      "expo-notifications"
+      "expo-notifications",
+      "@livekit/react-native-webrtc"
     ]
   }
 }
